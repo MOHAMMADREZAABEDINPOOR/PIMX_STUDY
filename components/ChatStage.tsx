@@ -214,13 +214,13 @@ export function ChatStage({
             }}
           />
         </div>
-        <div className="relative z-10 mx-auto flex min-h-full max-w-[780px] flex-col items-center justify-center py-6">
+        <div className="relative z-10 mx-auto flex min-h-full max-w-[780px] flex-col items-center justify-center py-3 sm:py-6">
           <motion.div
             ref={emptyCardRef}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-8 max-w-xl rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/85 px-6 py-7 text-center shadow-[var(--shadow-soft)] backdrop-blur-xl sm:px-9"
+            className="mb-4 w-full max-w-xl rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/85 px-5 py-5 text-center shadow-[var(--shadow-soft)] backdrop-blur-xl sm:mb-8 sm:px-9 sm:py-7"
           >
             <div className="relative mb-4 inline-flex items-center justify-center">
               <span

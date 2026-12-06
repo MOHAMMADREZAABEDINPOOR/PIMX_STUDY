@@ -432,7 +432,7 @@ export function LandingPage() {
       <ScrollProgressBar />
 
       {/* Band 1: SoftAurora WebGL2 + Interactive TechText Hero */}
-      <section className="relative overflow-hidden bg-[var(--bg-canvas)] pb-14 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
+      <section className="relative overflow-hidden bg-[var(--bg-canvas)] pb-10 pt-5 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
         <SoftAurora
           speed={0.6}
           scale={1.5}
@@ -466,9 +466,9 @@ export function LandingPage() {
           }}
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1280px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1280px] items-center gap-6 px-4 sm:gap-8 sm:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--bg-surface)]/75 px-3.5 py-1 text-xs font-bold backdrop-blur-md">
+            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--bg-surface)]/75 px-3.5 py-1 text-xs font-bold backdrop-blur-md sm:mb-4">
               <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
               {fa ? (
                 <ShinyText
@@ -491,7 +491,7 @@ export function LandingPage() {
                   ? 'دستیار درسی زنده برای دروس دانشگاهی'
                   : 'A living study studio for university courses'
               }
-              className="text-balance text-3xl font-black leading-[1.22] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem]"
+              className="text-balance text-[1.85rem] font-black leading-[1.24] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem]"
             />
 
             <TextGenerateEffect
@@ -503,14 +503,14 @@ export function LandingPage() {
                   ? 'حل مسئله با استدلال گام‌به‌گام، ۲۲ کاراکتر زنده و قابل شخصی‌سازی، رفع ابهام پیش از محاسبه، خواندن جزوه PDF و اتصال مستقیم ۱۵ سرویس یا مدل محلی Ollama روی مرورگر خودت.'
                   : 'Step-by-step proofs, 22 customizable animated tutor mascots, pre-solve clarification, PDF handout analysis, and direct browser connection to 15 providers or local Ollama.'
               }
-              className="mt-5 max-w-xl text-base leading-[1.9] text-[var(--text-secondary)] sm:text-lg"
+              className="mt-3.5 max-w-xl text-[15px] leading-[1.85] text-[var(--text-secondary)] sm:mt-5 sm:text-lg sm:leading-[1.9]"
             />
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.52, delay: 0.18, ease: revealEase }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
+              className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5"
             >
               <ChatLink>{fa ? 'شروع مطالعه در چت' : 'Launch Study Chat'}</ChatLink>
               <ExpandingArrowPill
@@ -519,45 +519,69 @@ export function LandingPage() {
               />
             </motion.div>
 
-            <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)]/70 pt-6 sm:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)]/70 pt-5 sm:mt-10 sm:grid-cols-4 sm:gap-4 sm:pt-6">
               <Blurs delay={120} holdDelay={80} inView={false} asChild>
-                <div>
-                  <dt className="text-xs text-[var(--text-muted)]">{fa ? 'کاراکترهای ایجنت' : 'Living Mascots'}</dt>
-                  <dd className="mt-1 text-lg font-extrabold text-[var(--text-primary)]">
+                <div className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-3.5 py-3 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                  <dt className="text-[11px] text-[var(--text-muted)] sm:text-xs">{fa ? 'کاراکترهای ایجنت' : 'Living Mascots'}</dt>
+                  <dd className="mt-1 tabular-nums text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
                     <CountUp to={22} duration={1.4} /> × <CountUp to={20} duration={1.4} /> {fa ? 'استایل' : 'Styles'}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-[var(--text-muted)]">{fa ? 'سرویس‌های آماده' : 'Providers'}</dt>
-                  <dd className="mt-1 text-lg font-extrabold text-[var(--text-primary)]">
+                <div className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-3.5 py-3 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                  <dt className="text-[11px] text-[var(--text-muted)] sm:text-xs">{fa ? 'سرویس‌های آماده' : 'Providers'}</dt>
+                  <dd className="mt-1 tabular-nums text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
                     <CountUp to={15} duration={1.4} /> {fa ? 'ارائه‌دهنده' : 'Built-In'}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-[var(--text-muted)]">{fa ? 'حالت‌های مطالعه' : 'Study Modes'}</dt>
-                  <dd className="mt-1 text-lg font-extrabold text-[var(--text-primary)]">
+                <div className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-3.5 py-3 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                  <dt className="text-[11px] text-[var(--text-muted)] sm:text-xs">{fa ? 'حالت‌های مطالعه' : 'Study Modes'}</dt>
+                  <dd className="mt-1 tabular-nums text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
                     <CountUp to={9} duration={1.2} /> {fa ? 'حالت فعال' : 'Modes'}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-[var(--text-muted)]">{fa ? 'حافظه و امنیت' : 'Storage'}</dt>
-                  <dd className="mt-1 text-lg font-extrabold text-[var(--accent)]">
-                    <RollingText text="IndexedDB BYOK" />
+                <div className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-3.5 py-3 backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                  <dt className="text-[11px] text-[var(--text-muted)] sm:text-xs">{fa ? 'حافظه و امنیت' : 'Storage'}</dt>
+                  <dd className="mt-1 text-[15px] font-extrabold text-[var(--accent)] sm:text-lg">
+                    <span dir="ltr" className="inline-block whitespace-nowrap">
+                      IndexedDB · BYOK
+                    </span>
                   </dd>
                 </div>
               </Blurs>
             </dl>
           </div>
 
-          {/* Interactive Canvas TechText Stage */}
+          {/* Mobile instant 3-course preview pills (avoids blank delayed canvas on small screens) */}
+          <div className="grid grid-cols-3 gap-2 lg:hidden">
+            {[
+              { title: fa ? 'ریاضی گسسته' : 'Discrete Math', sub: fa ? 'اثبات و گراف' : 'Proofs & Graphs', color: '#f59e0b' },
+              { title: fa ? 'فیزیک ۱' : 'Physics I', sub: fa ? 'حرکت و نیرو' : 'Motion & Force', color: '#10b981' },
+              { title: fa ? 'ریاضی ۱' : 'Math 1', sub: fa ? 'مشتق و انتگرال' : 'Calculus & PDF', color: '#38bdf8' },
+            ].map((course) => (
+              <div
+                key={course.title}
+                className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-2.5 py-2.5 text-center backdrop-blur-sm"
+              >
+                <span
+                  className="mx-auto mb-1.5 block h-1.5 w-6 rounded-full"
+                  style={{ backgroundColor: course.color }}
+                  aria-hidden="true"
+                />
+                <p className="truncate text-[11px] font-extrabold text-[var(--text-primary)]">{course.title}</p>
+                <p className="mt-0.5 truncate text-[10px] text-[var(--text-muted)]">{course.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Interactive Canvas TechText Stage (Desktop & Tablet) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.1, ease: revealEase }}
-            className="flex flex-col items-center justify-center self-center lg:col-span-6"
+            className="hidden flex-col items-center justify-center self-center lg:col-span-6 lg:flex"
             dir="ltr"
           >
-            <div className="h-[175px] w-full max-w-[760px] text-[var(--text-primary)] sm:h-[245px] lg:h-[300px]">
+            <div className="h-[300px] w-full max-w-[760px] text-[var(--text-primary)]">
               <TechText
                 key={`tech-${palette}`}
                 text="PIMXSTUDY"
@@ -580,8 +604,8 @@ export function LandingPage() {
                 strokeWidth={1.5}
                 speed={1}
                 bounce={0.4}
-                selection
-                labels
+                selection={false}
+                labels={false}
                 color="currentColor"
                 align="center"
                 draggable

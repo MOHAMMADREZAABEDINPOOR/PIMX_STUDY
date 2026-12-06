@@ -20,7 +20,6 @@ export function StudyLoader({
   titleEn = 'Preparing PIMXSTUDY',
   text = 'فضای مطالعهٔ هوشمند در حال همگام‌سازی است.',
   textEn = 'Syncing your intelligent study workspace.',
-  code = 'SYNC',
   language = 'fa',
   overlay = false,
   immediate = false,
@@ -43,10 +42,10 @@ export function StudyLoader({
               opacity: 0,
               scale: 1.015,
               filter: 'blur(8px)',
-              transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+              transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
             }
       }
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className={`${
         overlay
           ? 'fixed inset-0 z-[9999] backdrop-blur-2xl'
@@ -58,28 +57,22 @@ export function StudyLoader({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(640px circle at 50% 42%, var(--accent-soft), transparent 72%)',
+            'radial-gradient(520px circle at 50% 42%, var(--accent-soft), transparent 72%)',
         }}
       />
 
       <motion.div
-        initial={immediate || reducedMotion ? false : { opacity: 0, scale: 0.95, y: 10 }}
+        initial={immediate || reducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
-        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex w-full max-w-md flex-col items-center gap-4"
+        exit={reducedMotion ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 flex w-full max-w-sm flex-col items-center rounded-3xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/55 px-6 py-8 shadow-[var(--shadow-soft)] backdrop-blur-xl"
       >
         <Loader
           size="lg"
           title={fa ? title : titleEn}
           subtitle={fa ? text : textEn}
         />
-        <span
-          dir="ltr"
-          className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1 font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)]"
-        >
-          PIMXSTUDY · {code}
-        </span>
       </motion.div>
     </motion.div>
   );
