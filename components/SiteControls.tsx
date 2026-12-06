@@ -59,10 +59,12 @@ export function MobileNavDrawer({
   links,
   active,
   chatHref = '/chat',
+  hidePrefs = false,
 }: {
   links: ReadonlyArray<{ href: string; fa: string; en: string }>;
   active: string;
   chatHref?: string;
+  hidePrefs?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const { fa } = useSitePrefs();
@@ -85,13 +87,13 @@ export function MobileNavDrawer({
 
   return (
     <div className="flex items-center gap-2 lg:hidden">
-      <SiteHeaderPrefs />
+      {!hidePrefs && <SiteHeaderPrefs />}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? (fa ? 'بستن منو' : 'Close menu') : (fa ? 'باز کردن منو' : 'Open menu')}
-        className={`relative z-50 flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
+        className={`relative z-50 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-colors ${
           open
             ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-cta-fg)]'
             : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'

@@ -84,8 +84,155 @@ export function Brand({ priority = false }: { priority?: boolean }) {
       className="inline-flex shrink-0 items-center whitespace-nowrap no-underline transition-transform duration-200 hover:scale-[1.02]"
       aria-label={fa ? 'PIMXSTUDY؛ صفحهٔ اصلی' : 'PIMXSTUDY Home'}
     >
-      <PimxLogo size={38} priority={priority} wordmarkClassName="text-[1.12rem]" />
+      <PimxLogo size={36} priority={priority} wordmarkClassName="text-[1rem] sm:text-[1.12rem]" />
     </Link>
+  );
+}
+
+function AccountDropdownMenu({
+  active,
+  fa,
+  account,
+  avatarId,
+  displayName,
+  onLogout,
+  compact = false,
+}: {
+  active: string;
+  fa: boolean;
+  account: NonNullable<ReturnType<typeof useAccount>['account']>;
+  avatarId: string;
+  displayName: string;
+  onLogout: () => Promise<void>;
+  compact?: boolean;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-current={active === '/account' ? 'page' : undefined}
+        aria-label={fa ? `منوی حساب (${displayName})` : `Account menu (${displayName})`}
+        title={displayName}
+        className={
+          compact
+            ? `inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all ${
+                active === '/account'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_16px_var(--accent-glow)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
+              }`
+            : `group inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border ps-1.5 pe-2.5 text-xs font-bold whitespace-nowrap transition-all ${
+                active === '/account'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-cta-fg)] shadow-[0_0_16px_var(--accent-glow)]'
+                  : 'border-white/12 bg-white/6 text-[var(--text-primary)] hover:border-white/25 hover:bg-white/12'
+              }`
+        }
+      >
+        <UserAvatarBadge
+          avatarId={avatarId}
+          size="sm"
+          className={
+            compact
+              ? 'h-8 w-8 text-[11px] ring-1 ring-white/20'
+              : 'h-6 w-6 text-[11px] ring-1 ring-white/25'
+          }
+        />
+        {!compact && (
+          <>
+            <span dir="ltr" className="max-w-[110px] truncate text-left">{displayName}</span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70 transition-transform duration-200 group-data-[popup-open]:rotate-180" />
+          </>
+        )}
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent
+        dir={fa ? 'rtl' : 'ltr'}
+        align="end"
+        sideOffset={10}
+        className="w-[min(16rem,calc(100vw-1.5rem))] rounded-2xl border border-white/15 bg-[var(--bg-surface)]/92 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+      >
+        {/* Top Profile Header */}
+        <div className="mb-1 flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-2.5">
+          <UserAvatarBadge avatarId={avatarId} size="md" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <p className="truncate text-xs font-extrabold text-[var(--text-primary)]">
+                {displayName}
+              </p>
+              <span className="shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-bold text-[var(--accent)]">
+                {account.role === 'admin'
+                  ? fa
+                    ? 'مدیر سیستم'
+                    : 'Admin'
+                  : account.plan === 'plus'
+                    ? fa
+                      ? 'پلاس'
+                      : 'Plus'
+                    : fa
+                      ? 'رایگان'
+                      : 'Free'}
+              </span>
+            </div>
+            <p dir="ltr" className="mt-0.5 truncate text-start font-mono text-[10px] text-[var(--text-muted)]">
+              {account.email}
+            </p>
+          </div>
+        </div>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          onClick={() => {
+            window.location.href = '/chat?settings=personalize';
+          }}
+          className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+        >
+          <UserCog className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          <span>{fa ? 'شخصی‌سازی و حساب' : 'Personalize & Account'}</span>
+        </DropdownMenuItem>
+
+        {account.role === 'admin' && (
+          <DropdownMenuItem
+            onClick={() => {
+              window.location.href = '/admin';
+            }}
+            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+            <span>{fa ? 'پنل مدیریت' : 'Admin Dashboard'}</span>
+          </DropdownMenuItem>
+        )}
+
+        <DropdownMenuItem
+          onClick={() => {
+            window.location.href = '/plans';
+          }}
+          className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+        >
+          <Layers className="h-4 w-4 shrink-0 text-amber-400" />
+          <span>{fa ? 'پلن‌ها و امکانات' : 'Plans & Features'}</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onClick={() => {
+            window.location.href = '/chat';
+          }}
+          className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+        >
+          <MessageSquare className="h-4 w-4 shrink-0 text-cyan-400" />
+          <span>{fa ? 'باز کردن استودیو چت' : 'Open Chat Studio'}</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() => void onLogout()}
+          className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/12 hover:text-rose-300"
+        >
+          <LogOut className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{fa ? 'خروج از حساب' : 'Sign out'}</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -131,7 +278,7 @@ function SiteShellInner({
   const mobileLinks = [
     ...NAV_LINKS,
     ...(account
-      ? [{ href: '/chat?settings=personalize', fa: 'شخصی‌سازی و حساب', en: 'Personalize & Account' }]
+      ? []
       : [
           { href: '/login', fa: 'ورود', en: 'Sign in' },
           { href: '/register', fa: 'ثبت‌نام', en: 'Sign up' },
@@ -159,7 +306,7 @@ function SiteShellInner({
       <NetworkBanner language={language} isOnline={isOnline} showWeakHints={false} />
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Brand priority={active === '/'} />
 
           <nav className="hidden lg:block" aria-label={fa ? 'صفحه‌ها' : 'Pages'}>
@@ -179,114 +326,14 @@ function SiteShellInner({
           <div className="hidden shrink-0 items-center gap-2 rounded-full border border-white/15 bg-[var(--bg-surface)]/60 p-1.5 backdrop-blur-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] lg:flex">
             <SiteHeaderPrefs />
             {account ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-current={active === '/account' ? 'page' : undefined}
-                  className={`group inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border ps-1.5 pe-2.5 text-xs font-bold whitespace-nowrap transition-all ${
-                    active === '/account'
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-cta-fg)] shadow-[0_0_16px_var(--accent-glow)]'
-                      : 'border-white/12 bg-white/6 text-[var(--text-primary)] hover:border-white/25 hover:bg-white/12'
-                  }`}
-                >
-                  <UserAvatarBadge
-                    avatarId={avatarProfile.avatarId}
-                    size="sm"
-                    className="h-6 w-6 text-[11px] ring-1 ring-white/25"
-                  />
-                  <span dir="ltr" className="max-w-[110px] truncate text-left">{displayName}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70 transition-transform duration-200 group-data-[popup-open]:rotate-180" />
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                  dir={fa ? 'rtl' : 'ltr'}
-                  align="end"
-                  sideOffset={10}
-                  className="w-64 rounded-2xl border border-white/15 bg-[var(--bg-surface)]/92 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
-                >
-                  {/* Top Profile Header */}
-                  <div className="mb-1 flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-2.5">
-                    <UserAvatarBadge avatarId={avatarProfile.avatarId} size="md" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <p className="truncate text-xs font-extrabold text-[var(--text-primary)]">
-                          {displayName}
-                        </p>
-                        <span className="shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-bold text-[var(--accent)]">
-                          {account.role === 'admin'
-                            ? fa
-                              ? 'مدیر سیستم'
-                              : 'Admin'
-                            : account.plan === 'plus'
-                              ? fa
-                                ? 'پلاس'
-                                : 'Plus'
-                              : fa
-                                ? 'رایگان'
-                                : 'Free'}
-                        </span>
-                      </div>
-                      <p dir="ltr" className="mt-0.5 truncate text-start font-mono text-[10px] text-[var(--text-muted)]">
-                        {account.email}
-                      </p>
-                    </div>
-                  </div>
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem
-                    onClick={() => {
-                      window.location.href = '/chat?settings=personalize';
-                    }}
-                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
-                  >
-                    <UserCog className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                    <span>{fa ? 'شخصی‌سازی و حساب' : 'Personalize & Account'}</span>
-                  </DropdownMenuItem>
-
-                  {account.role === 'admin' && (
-                    <DropdownMenuItem
-                      onClick={() => {
-                        window.location.href = '/admin';
-                      }}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
-                    >
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                      <span>{fa ? 'پنل مدیریت' : 'Admin Dashboard'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  <DropdownMenuItem
-                    onClick={() => {
-                      window.location.href = '/plans';
-                    }}
-                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
-                  >
-                    <Layers className="h-4 w-4 shrink-0 text-amber-400" />
-                    <span>{fa ? 'پلن‌ها و امکانات' : 'Plans & Features'}</span>
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={() => {
-                      window.location.href = '/chat';
-                    }}
-                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
-                  >
-                    <MessageSquare className="h-4 w-4 shrink-0 text-cyan-400" />
-                    <span>{fa ? 'باز کردن استودیو چت' : 'Open Chat Studio'}</span>
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => void handleLogout()}
-                    className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/12 hover:text-rose-300"
-                  >
-                    <LogOut className="h-4 w-4 shrink-0 text-rose-400" />
-                    <span>{fa ? 'خروج از حساب' : 'Sign out'}</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <AccountDropdownMenu
+                active={active}
+                fa={fa}
+                account={account}
+                avatarId={avatarProfile.avatarId}
+                displayName={displayName}
+                onLogout={handleLogout}
+              />
             ) : (
               <>
                 <a
@@ -316,7 +363,21 @@ function SiteShellInner({
             <ChatLink />
           </div>
 
-          <MobileNavDrawer links={mobileLinks} active={active} chatHref={chatHref} />
+          <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+            <SiteHeaderPrefs />
+            {account && (
+              <AccountDropdownMenu
+                compact
+                active={active}
+                fa={fa}
+                account={account}
+                avatarId={avatarProfile.avatarId}
+                displayName={displayName}
+                onLogout={handleLogout}
+              />
+            )}
+            <MobileNavDrawer links={mobileLinks} active={active} chatHref={chatHref} hidePrefs />
+          </div>
         </div>
       </header>
 
