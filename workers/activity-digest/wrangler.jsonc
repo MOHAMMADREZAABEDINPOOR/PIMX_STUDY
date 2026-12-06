@@ -1,0 +1,16 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pimxstudy-activity-digest",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": { "crons": ["0 8 * * MON"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pimxstudy-db",
+      "database_id": "3294a484-63be-4d6f-9651-2bd4372360d3"
+    }
+  ],
+  "vars": { "SITE_URL": "https://pimxstudy.pages.dev" }
+}

@@ -1,0 +1,42 @@
+.account-layout { max-width: 78rem; margin-inline: auto; padding: clamp(2rem, 7vw, 6rem) clamp(1rem, 4vw, 3.5rem); display: grid; gap: clamp(1.4rem, 4vw, 3.2rem); }
+.account-intro { display: grid; gap: 1rem; }
+.account-intro h1 { font-size: clamp(2rem, 6vw, 4.6rem); font-weight: 850; line-height: 1.17; text-wrap: balance; }
+.account-intro p { max-width: 66ch; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.9; color: var(--text-secondary); }
+.account-columns { display: grid; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem; align-items: start; }
+.account-panel { min-width: 0; padding: clamp(1rem, 3vw, 2rem); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; display: grid; gap: .9rem; align-content: start; overflow-wrap: anywhere; }
+.account-panel h2 { font-size: clamp(1.25rem, 3vw, 1.85rem); font-weight: 750; }
+.account-panel h3 { font-size: 1.05rem; font-weight: 750; }
+.account-panel p, .account-panel li { color: var(--text-secondary); line-height: 1.85; }
+.account-panel ol, .account-panel ul { padding-inline-start: 1.3rem; }
+.account-panel ol { list-style: decimal; }
+.account-panel ul { list-style: disc; }
+.account-panel a { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+.account-panel form { display: grid; gap: .85rem; }
+.account-panel label { display: grid; gap: .35rem; font-size: .95rem; font-weight: 600; }
+.account-panel input:not([type=checkbox]), .account-panel textarea, .account-panel select { width: 100%; min-height: 2.8rem; padding: .55rem .7rem; border: 1px solid var(--border-strong); background: var(--bg-canvas); border-radius: 8px; color: var(--text-primary); }
+.account-panel textarea { min-height: 5rem; resize: vertical; }
+.account-panel button { justify-self: start; border: 1px solid var(--border-strong); background: var(--bg-canvas); border-radius: 8px; padding: .5rem .8rem; min-height: 2.65rem; cursor: pointer; }
+.account-panel button:hover { background: var(--bg-elevated); }
+.account-panel button:disabled { opacity: .55; cursor: wait; }
+.account-panel button.account-primary { background: var(--accent-cta); color: var(--accent-cta-fg); font-weight: 750; }
+.account-layout :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: .55rem .8rem; align-items: center; }
+.account-message { padding: .75rem 1rem; border-radius: 8px; background: var(--bg-elevated); line-height: 1.75; }
+.account-danger { color: var(--danger); }
+.account-table { overflow-x: auto; }
+.account-table table { min-width: 49rem; width: 100%; border-collapse: collapse; }
+.account-table th, .account-table td { text-align: start; border-block-end: 1px solid var(--border-subtle); padding: .7rem; }
+.account-panel small { display: block; color: var(--text-secondary); }
+.account-panel .account-check { display: flex; align-items: center; gap: .55rem; }
+.account-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-block: .55rem; border-block-end: 1px solid var(--border-subtle); }
+.account-panel .account-directory { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.account-directory li { padding-block: .8rem; border-block-end: 1px solid var(--border-subtle); }
+.account-confirm { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; background: #0009; padding: 1rem; }
+.account-confirm > div { width: min(100%, 28rem); }
+.study-loading { min-height: 100svh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 1rem; padding: 1.5rem; background: var(--bg-canvas); color: var(--text-primary); }
+.study-loading svg { color: var(--success); }
+.study-loading h1 { font-size: clamp(1.45rem, 4vw, 2.25rem); font-weight: 800; }
+.study-loading p { max-width: 45ch; color: var(--text-secondary); line-height: 1.8; }
+.study-loading-dot { offset-path: ellipse(80px 28px at 90px 90px); offset-anchor: center; cx: 0; cy: 0; animation: study-loading-orbit 2.3s linear infinite; }
+@keyframes study-loading-orbit { to { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) { .study-loading-dot { animation: none; } }

@@ -1,0 +1,219 @@
+import type { Language } from './types';
+
+export const SITE_NAME = 'PIMXSTUDY';
+export const PDF_LOGO_PATH = '/pwa-192x192.png';
+
+export interface PdfExportOptions {
+  includeFormulas: boolean;
+  includeAnswers: boolean;
+}
+
+export const DEFAULT_PDF_OPTIONS: PdfExportOptions = {
+  includeFormulas: true,
+  includeAnswers: true,
+};
+
+export interface PdfExportRequest {
+  elementId: string;
+  agentName: string;
+  createdAt: number;
+  language: Language;
+}
+
+export const PDF_EXPORT_EVENT = 'pimx:pdf-export-request';
+
+/** Opens the shared export dialog (mounted once in the workspace). */
+export function requestPdfExport(request: PdfExportRequest) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<PdfExportRequest>(PDF_EXPORT_EVENT, { detail: request }));
+}
+
+const ANSWER_HEADING =
+  /^(?:پاسخ(?:‌ها|ها)?|حل|جواب(?:‌ها|ها)?|پاسخنامه|answer(?:s| key)?|solution(?:s)?)(?=$|[\s:：.\-–—])/i;
+const ANSWER_LINE = /^(?:پاسخ|جواب|answer|solution)\s*[:：]/i;
+
+function stripAnswerSections(root: HTMLElement) {
+  const headings = Array.from(
+    root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6'),
+  ).filter((heading) => ANSWER_HEADING.test((heading.textContent || '').trim()));
+
+  for (const heading of headings) {
+    let node: Element | null = heading;
+    const level = Number(heading.tagName.slice(1));
+    while (node) {
+      const next: Element | null = node.nextElementSibling;
+      node.remove();
+      if (!next) break;
+      const nextLevel = /^H[1-6]$/.test(next.tagName) ? Number(next.tagName.slice(1)) : 99;
+      if (nextLevel <= level) break;
+      node = next;
+    }
+  }
+
+  root.querySelectorAll<HTMLElement>('li, p').forEach((node) => {
+    const text = (node.textContent || '').trim();
+    if (ANSWER_LINE.test(text) && text.length < 600) node.remove();
+  });
+}
+
+function prepareArticle(elementId: string, options: PdfExportOptions): string {
+  const source = document.getElementById(elementId);
+  if (!source) return '';
+  const holder = document.createElement('div');
+  holder.className = 'pdf-article';
+  holder.style.setProperty('font-family', 'StudyPrint, Tahoma, Arial, sans-serif', 'important');
+  holder.innerHTML = source.innerHTML;
+
+  holder.querySelectorAll<HTMLElement>('button, .message-utility, .message-actions, [data-pdf-skip]').forEach((node) => node.remove());
+
+  if (!options.includeFormulas) {
+    holder
+      .querySelectorAll<HTMLElement>('.katex, .katex-display, mjx-container, .pdf-math-fallback')
+      .forEach((node) => node.remove());
+  }
+
+  if (!options.includeAnswers) {
+    stripAnswerSections(holder.querySelector('.darsai-prose') ?? holder);
+  }
+
+  holder.querySelectorAll('.darsai-prose').forEach((node) => node.removeAttribute('class'));
+
+  return holder.outerHTML;
+}
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character] ?? character);
+
+export async function exportMessageToPdf(
+  params: PdfExportRequest & { options?: PdfExportOptions },
+) {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+  const source = document.getElementById(params.elementId);
+  if (!source) return false;
+
+  const options = { ...DEFAULT_PDF_OPTIONS, ...(params.options ?? {}) };
+  const fa = params.language === 'fa';
+  const dateStr = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', {
+    dateStyle: 'medium',
+  }).format(params.createdAt);
+  const origin = window.location.origin;
+  const article = prepareArticle(params.elementId, options);
+
+  const html = `<!doctype html>
+<html lang="${fa ? 'fa' : 'en'}" dir="${fa ? 'rtl' : 'ltr'}">
+<head>
+  <meta charset="utf-8" />
+  <base href="${origin}/" />
+  <title>${escapeHtml(params.agentName)} - ${SITE_NAME}</title>
+  <link rel="stylesheet" href="/fonts/katex-print.css">
+  <style>
+    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-arabic.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
+    @page {
+      size: A4;
+      margin: 15mm 17mm;
+      @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
+      @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
+    }
+    html, body {
+      background: #ffffff !important;
+      color: #111827 !important;
+      font-family: StudyPrint, Tahoma, Arial, sans-serif !important;
+      font-size: 11pt;
+      padding: 0;
+      margin: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    main { max-width: 176mm; margin-inline: auto; }
+    .pdf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid #1b4053;
+      padding-bottom: 5mm;
+      margin-bottom: 7mm;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+    .pdf-brand { display: flex; align-items: center; gap: 10px; }
+    .pdf-brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+    .pdf-brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: #111827; }
+    .pdf-brand-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .pdf-meta { text-align: ${fa ? 'left' : 'right'}; font-size: 11px; color: #4b5563; }
+    .pdf-agent { font-size: 13px; font-weight: 700; color: #111827; }
+    .pdf-article { color: #111827; font: inherit; line-height: 1.85; overflow-wrap: anywhere; }
+    .pdf-article p { margin: 0.45em 0 0.8em; orphans: 2; widows: 2; }
+    .pdf-article :is(h1,h2,h3,h4,h5,h6) { font-weight: 750; color: #1b4053; line-height: 1.55; margin: 1.2em 0 .35em; break-after: avoid; }
+    .pdf-article h1 { font-size: 18pt; } .pdf-article h2 { font-size: 15pt; } .pdf-article h3 { font-size: 12pt; }
+    .pdf-article :is(ol,ul) { padding-inline-start: 1.6em; margin-block: .6em; }
+    .pdf-article ul { list-style: disc; } .pdf-article ol { list-style: decimal; }
+    .pdf-article blockquote { margin: .9em 0; padding-inline: .9em; border-inline-start: 2px solid #94a8b4; }
+    .pdf-article pre, .pdf-article code { color: #111827 !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pdf-article pre { padding: .65em; background: #f3f4f6 !important; }
+    .pdf-article a { color: #1b4053; text-decoration: underline; }
+    .pdf-article .overflow-x-auto { overflow: visible !important; }
+    .pdf-article table { border-collapse: collapse; width: 100%; margin-block: 3mm; }
+    .pdf-article tr { break-inside: avoid; }
+    .pdf-article th, .pdf-article td { border: 1px solid #cbd5e1; padding: 5px 8px; }
+    .pdf-article th { background: #eef3f6; font-weight: 700; }
+    .pdf-article .katex:is(span) { color: #111827 !important; font-size: 1.07em; direction: ltr; unicode-bidi: isolate; }
+    .pdf-article .katex-display { direction: ltr; unicode-bidi: isolate; overflow: visible !important; margin: .7em 0; break-inside: avoid; }
+  </style>
+</head>
+<body style="font-family: StudyPrint, Tahoma, Arial, sans-serif !important">
+  <main>
+    <header class="pdf-header">
+      <div class="pdf-brand">
+        <img src="${origin}${PDF_LOGO_PATH}" alt="${SITE_NAME}" />
+        <div>
+          <div class="pdf-brand-name">${SITE_NAME}</div>
+        </div>
+      </div>
+      <div class="pdf-meta">
+        <div class="pdf-agent">${escapeHtml(params.agentName)}</div>
+        <div>${dateStr}</div>
+      </div>
+    </header>
+    ${article || '<p></p>'}
+  </main>
+</body>
+</html>`;
+
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.title = fa ? 'نسخهٔ چاپی پاسخ' : 'Printable answer';
+  iframe.tabIndex = -1;
+  iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
+  const load = new Promise<boolean>((resolve) => {
+    const timeout = window.setTimeout(() => resolve(false), 10000);
+    iframe.addEventListener('load', () => { window.clearTimeout(timeout); resolve(true); }, { once: true });
+  });
+  iframe.srcdoc = html;
+  document.body.appendChild(iframe);
+  const loaded = await load;
+  const doc = iframe.contentDocument;
+  const frame = iframe.contentWindow;
+  if (!loaded || !doc || !frame || !doc.querySelector('.pdf-article')) { iframe.remove(); return false; }
+  try {
+    await doc.fonts.load('11pt StudyPrint', fa ? 'نمونهٔ فارسی PIMXSTUDY' : 'PIMXSTUDY').catch(() => []);
+    await doc.fonts.ready;
+    doc.querySelectorAll<HTMLElement>('.katex-display > .katex').forEach((formula) => {
+      const math = formula.querySelector<HTMLElement>('.katex-html');
+      if (!math || !formula.parentElement) return;
+      const width = math.scrollWidth;
+      const available = formula.parentElement.clientWidth;
+      if (available && width > available) formula.style.fontSize = `${1.07 * (available / width) * 0.98}em`;
+    });
+    frame.addEventListener('afterprint', () => window.setTimeout(() => iframe.remove(), 400), { once: true });
+    window.setTimeout(() => iframe.remove(), 10 * 60_000);
+    frame.focus();
+    frame.print();
+    return true;
+  } catch {
+    iframe.remove();
+    return false;
+  }
+}

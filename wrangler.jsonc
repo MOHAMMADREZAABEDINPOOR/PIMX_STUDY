@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pimxstudy",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "out",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pimxstudy-db",
+      "database_id": "3294a484-63be-4d6f-9651-2bd4372360d3",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://pimxstudy.pages.dev",
+    "TURNSTILE_HOSTNAMES": "pimxstudy.pages.dev",
+    "NEXT_PUBLIC_TURNSTILE_SITEKEY": "0x4AAAAAAGfyukcenC7G7l9K",
+    "DARSAI_ADMIN_EMAIL": "mohammadrezaabedinpoor6@gmail.com",
+    "PROXY_ALLOWED_HOSTS": "generativelanguage.googleapis.com,api.anthropic.com,api.openai.com,openrouter.ai,api.groq.com,api.deepseek.com,api.mistral.ai,integrate.api.nvidia.com,api.together.xyz,api.x.ai,dashscope-intl.aliyuncs.com,open.bigmodel.cn,api.cloudflare.com"
+  }
+}

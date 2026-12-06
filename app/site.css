@@ -1,0 +1,311 @@
+/* PIMXSTUDY Visual System — Obsidian Charcoal & Warm Amber Gold / Stone Ivory */
+
+.pimx-site-root {
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+  text-align: start;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+.pimx-site-root ::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.pimx-site-root :where(a, button, summary, [tabindex], select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pimx-site-root .pimx-auth-field input:focus,
+.pimx-site-root .pimx-auth-field input:focus-visible {
+  outline: none !important;
+}
+
+/* Primary Action Pill */
+.pimx-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.65rem 1.45rem;
+  border-radius: 9999px;
+  background: var(--accent-cta);
+  color: var(--accent-cta-fg);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  max-width: 100%;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 180ms var(--ease-glide), background-color 180ms ease, opacity 180ms ease;
+}
+
+.pimx-cta-primary:hover {
+  transform: translateY(-1px);
+  background: var(--accent-hover);
+}
+
+.pimx-cta-primary:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.pimx-cta-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+/* Secondary Surface Pill */
+.pimx-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.65rem 1.35rem;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 100%;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition: transform 180ms var(--ease-glide), border-color 180ms ease, background-color 180ms ease;
+}
+
+.pimx-cta-secondary:hover {
+  transform: translateY(-1px);
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+}
+
+.pimx-cta-secondary:active {
+  transform: scale(0.97);
+}
+
+.pimx-cta-secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+/* Kinetic Thinking Bar Shell */
+@keyframes pimx-conic-spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes pimx-shimmer-sweep {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+
+@keyframes pimx-wave-scale {
+  0%, 100% { transform: scaleY(0.32); opacity: 0.48; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes pimx-progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(340%); }
+}
+
+@keyframes pimx-orbit-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pimx-orbit-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+.pimx-thinking-shell {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.5px;
+  overflow: hidden;
+  background: var(--border-subtle);
+  transition: box-shadow 280ms var(--ease-glide), background-color 240ms ease;
+}
+
+.pimx-thinking-shell[data-thinking="true"] {
+  background: var(--accent-soft);
+  box-shadow: 0 0 28px -6px var(--accent-glow);
+}
+
+.pimx-thinking-shell[data-thinking="true"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 200deg,
+    var(--accent) 275deg,
+    var(--success) 328deg,
+    transparent 360deg
+  );
+  animation: pimx-conic-spin 2.4s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.pimx-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    currentColor 25%,
+    var(--accent) 48%,
+    var(--success) 56%,
+    currentColor 75%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pimx-shimmer-sweep 2.8s linear infinite;
+}
+
+.pimx-wave-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.pimx-wave-bars i {
+  display: block;
+  width: 2.5px;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--success) 100%);
+  transform-origin: center;
+  animation: pimx-wave-scale 1.05s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pimx-wave-bars i:nth-child(2) { animation-delay: 0.14s; }
+.pimx-wave-bars i:nth-child(3) { animation-delay: 0.28s; }
+.pimx-wave-bars i:nth-child(4) { animation-delay: 0.42s; }
+.pimx-wave-bars i:nth-child(5) { animation-delay: 0.56s; }
+
+.pimx-thinking-progress {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--accent-soft);
+}
+
+.pimx-thinking-progress::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 34%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--success), transparent);
+  animation: pimx-progress-slide 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.pimx-orbit-ring-outer {
+  animation: pimx-orbit-cw 18s linear infinite;
+  will-change: transform;
+}
+
+.pimx-orbit-ring-inner {
+  animation: pimx-orbit-ccw 8.5s linear infinite;
+  will-change: transform;
+}
+
+/* Article Prose Styling for /privacy, /terms, /thanks */
+.pimx-article-prose h2 {
+  margin-top: 2.2rem;
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.pimx-article-prose p,
+.pimx-article-prose li {
+  line-height: 1.92;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+}
+
+.pimx-article-prose ul,
+.pimx-article-prose ol {
+  padding-inline-start: 1.5rem;
+  margin-block: 0.75rem 1.25rem;
+}
+
+.pimx-article-prose ul { list-style-type: disc; }
+.pimx-article-prose ol { list-style-type: decimal; }
+.pimx-article-prose li + li { margin-top: 0.5rem; }
+
+.pimx-article-prose b,
+.pimx-article-prose strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.pimx-article-prose code {
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  padding: 0.12rem 0.42rem;
+  font-size: 0.85em;
+  color: var(--accent);
+}
+
+.pimx-article-prose a:not(.pimx-cta-primary):not(.pimx-cta-secondary) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pimx-article-prose a:not(.pimx-cta-primary):not(.pimx-cta-secondary):hover {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pimx-thinking-shell::before,
+  .pimx-shimmer-text,
+  .pimx-wave-bars i,
+  .pimx-thinking-progress::after,
+  .pimx-orbit-ring-outer,
+  .pimx-orbit-ring-inner {
+    animation: none !important;
+  }
+  .pimx-shimmer-text {
+    color: var(--text-primary);
+    background: none;
+  }
+}
+
+html[data-reduced-motion="true"] .pimx-thinking-shell::before,
+html[data-reduced-motion="true"] .pimx-shimmer-text,
+html[data-reduced-motion="true"] .pimx-wave-bars i,
+html[data-reduced-motion="true"] .pimx-thinking-progress::after,
+html[data-reduced-motion="true"] .pimx-orbit-ring-outer,
+html[data-reduced-motion="true"] .pimx-orbit-ring-inner {
+  animation: none !important;
+}
+
+html[data-reduced-motion="true"] .pimx-shimmer-text {
+  color: var(--text-primary);
+  background: none;
+}

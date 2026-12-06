@@ -1,0 +1,6 @@
+{
+  "name": "PIMXSTUDY",
+  "description": "Minimalist study-only AI tutor chatbot PWA with Bring-Your-Own-Key (BYOK) multi-provider routing, model testing, and fallback combos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
