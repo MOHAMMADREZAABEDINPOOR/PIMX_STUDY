@@ -295,7 +295,21 @@ export function ApiSourcesHeroCenterpiece({ fa }: { fa: boolean }) {
         </span>
       </div>
 
-      <MorphingText words={MORPH_PROVIDERS.map((p) => p.label)} />
+      <div className="relative flex min-h-[3.25rem] items-center justify-center overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.label}
+            initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            dir="ltr"
+            className="bg-gradient-to-r from-[var(--text-primary)] via-[var(--accent)] to-[var(--text-primary)] bg-clip-text text-3xl font-black tracking-[0.08em] text-transparent sm:text-4xl"
+          >
+            {current.label}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         {MORPH_PROVIDERS.map((p, idx) => {
