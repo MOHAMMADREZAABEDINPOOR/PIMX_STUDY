@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/chat',
-    name: 'PIMXSTUDY — فضای مطالعهٔ هوشمند',
+    name: 'PIMXSTUDY',
     short_name: 'PIMXSTUDY',
     lang: 'fa',
     dir: 'rtl',

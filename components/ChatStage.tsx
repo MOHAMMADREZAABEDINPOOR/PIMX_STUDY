@@ -217,12 +217,12 @@ export function ChatStage({
         <div className="relative z-10 mx-auto flex min-h-full max-w-[780px] flex-col items-center justify-center py-3 sm:py-6">
           <motion.div
             ref={emptyCardRef}
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-4 w-full max-w-xl rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/85 px-5 py-5 text-center shadow-[var(--shadow-soft)] backdrop-blur-xl sm:mb-8 sm:px-9 sm:py-7"
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-4 w-full max-w-xl rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/90 px-5 py-5 text-center shadow-[var(--shadow-soft)] sm:mb-7 sm:px-9 sm:py-7"
           >
-            <div className="relative mb-4 inline-flex items-center justify-center">
+            <div className="relative mb-3 inline-flex items-center justify-center sm:mb-4">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle,var(--accent-glow)_0%,var(--accent-soft)_48%,transparent_72%)]"
@@ -233,10 +233,10 @@ export function ChatStage({
               />
               <LiveStudyAvatar agent={agent} working={isStreaming} />
             </div>
-            <h1 className="text-balance text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="text-balance text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {courseDisplayName}
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:mt-3 sm:text-sm">
               {course.description[language]}
             </p>
           </motion.div>

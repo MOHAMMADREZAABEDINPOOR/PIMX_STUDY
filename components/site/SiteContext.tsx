@@ -335,16 +335,16 @@ export function SitePrefsProvider({ children }: { children: ReactNode }) {
             }
             text={
               activeLoaderKind === 'boot'
-                ? 'فضای مطالعه و ابزارهای درسی در حال آماده‌سازی هستند...'
+                ? 'فونت‌ها، گرافیک سه‌بعدی و رابط درسی در حال آماده‌سازی هستند...'
                 : activeLoaderKind === 'route'
-                  ? 'در حال انتقال به صفحهٔ مورد نظر...'
-                  : 'ظاهر و زبان فضای مطالعه با انتخاب شما هماهنگ شد.'
+                  ? 'صفحهٔ درخواستی در حال بارگذاری است...'
+                  : 'رابط کاربری و فضای مطالعه با تنظیمات تازه هماهنگ شد.'
             }
             textEn={
               activeLoaderKind === 'boot'
-                ? 'Preparing your study workspace...'
+                ? 'Loading typography, shaders, and study studio...'
                 : activeLoaderKind === 'route'
-                  ? 'Opening requested page...'
+                  ? 'Loading requested page...'
                   : 'Interface and study workspace synced with your preference.'
             }
           />

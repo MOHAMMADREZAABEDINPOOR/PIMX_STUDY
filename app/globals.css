@@ -738,14 +738,13 @@ html[lang="fa"] .darsai-prose {
   background-color: var(--bg-canvas);
   background-image: var(--ambient-radial);
   color: var(--text-primary);
-  transition: opacity 420ms var(--ease-glide), transform 420ms var(--ease-glide), filter 420ms var(--ease-glide);
-  will-change: opacity, transform, filter;
+  transition: opacity 320ms var(--ease-glide), transform 320ms var(--ease-glide);
+  will-change: opacity, transform;
 }
 
 #darsai-boot-splash[data-dismissed="true"] {
   opacity: 0;
-  transform: scale(1.02);
-  filter: blur(8px);
+  transform: scale(1.02) translateZ(0);
   pointer-events: none;
 }
 
