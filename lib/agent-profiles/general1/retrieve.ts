@@ -7,10 +7,13 @@ export interface GeneralMathSourcePage {
 }
 
 const STOP_WORDS = new Set([
-  'از', 'به', 'با', 'در', 'برای', 'را', 'و', 'یا', 'که', 'این', 'آن', 'یک', 'است', 'چیست', 'چگونه',
-  'حساب', 'کن', 'کنید', 'بدست', 'آور', 'آورید', 'توضیح', 'بده', 'جزوه', 'فصل', 'مثال', 'سوال', 'سؤال',
+  'از', 'به', 'با', 'در', 'برای', 'را', 'رو', 'و', 'یا', 'که', 'این', 'آن', 'یک', 'است', 'هست', 'چیست', 'چگونه',
+  'حساب', 'کن', 'کنید', 'بدست', 'آور', 'آورید', 'توضیح', 'بده', 'بدهید', 'جزوه', 'فصل', 'مثال', 'سوال', 'سؤال',
+  'سوالها', 'سؤالها', 'سوالات', 'سؤالات', 'هارو', 'ها', 'تمرین', 'تمرینها', 'تمرینات', 'کامل', 'بنویس', 'بنویسید',
+  'حل', 'جواب', 'پاسخ', 'صورت', 'متن', 'عکس', 'تصویر', 'برام', 'لطفا', 'ممنون', 'میخوام', 'بگو', 'بگید', 'زیر',
   'های', 'هایش', 'توجه', 'مناسب', 'طبق', 'the', 'and', 'for', 'with', 'this', 'that', 'find', 'solve',
   'show', 'using', 'from', 'what', 'how', 'chapter', 'notes', 'explain', 'of', 'it', 'by', 'to', 'a', 'an',
+  'write', 'full', 'question', 'questions', 'answer', 'image', 'photo', 'please',
 ]);
 
 const ENGLISH_TOPICS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -18,22 +21,49 @@ const ENGLISH_TOPICS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bconjugates?\b/g, 'مزدوج'],
   [/\bpolar\b/g, 'قطبی'],
   [/\bexponential\b/g, 'نمایی'],
+  [/\bcis\b/g, 'قطبی مثلثاتی'],
   [/\bdomain\b/g, 'دامنه'],
   [/\brange\b/g, 'برد'],
   [/\bfunctions?\b/g, 'تابع'],
   [/\b(?:derivatives?|differentiat(?:e|ion))\b/g, 'مشتق'],
+  [/\btaylor\b/g, 'تیلور'],
+  [/\bmaclaurin\b/g, 'مک لورن'],
   [/\bcritical points?\b/g, 'نقاط بحرانی'],
   [/\b(?:increase|increasing)\b/g, 'صعودی'],
   [/\b(?:decrease|decreasing)\b/g, 'نزولی'],
   [/\b(?:integrals?|integrat(?:e|ion))\b/g, 'انتگرال'],
   [/\bsubstitution\b/g, 'تغییر متغیر'],
-  [/\bby parts\b/g, 'جزء به جزء'],
+  [/\bby parts\b/g, 'جزبجز'],
+  [/\bweierstrass\b/g, 'وایرشتراس'],
+  [/\bimproper\b/g, 'غیرعادی'],
   [/\barea\b/g, 'مساحت'],
   [/\bvolumes?\b/g, 'حجم'],
+  [/\barc length\b/g, 'طول منحنی'],
 ];
 
+function normalizeMathAlphanumerics(value: string): string {
+  let out = '';
+  for (const ch of value) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= 0x1d400 && cp <= 0x1d7ff) {
+      // Map common mathematical bold/italic ASCII letters & digits back to ASCII
+      if (cp >= 0x1d400 && cp <= 0x1d419) out += String.fromCharCode(65 + (cp - 0x1d400));
+      else if (cp >= 0x1d41a && cp <= 0x1d433) out += String.fromCharCode(97 + (cp - 0x1d41a));
+      else if (cp >= 0x1d434 && cp <= 0x1d44d) out += String.fromCharCode(65 + (cp - 0x1d434));
+      else if (cp >= 0x1d44e && cp <= 0x1d467) out += String.fromCharCode(97 + (cp - 0x1d44e));
+      else if (cp >= 0x1d468 && cp <= 0x1d481) out += String.fromCharCode(65 + (cp - 0x1d468));
+      else if (cp >= 0x1d482 && cp <= 0x1d49b) out += String.fromCharCode(97 + (cp - 0x1d482));
+      else if (cp >= 0x1d7ce && cp <= 0x1d7d7) out += String.fromCharCode(48 + (cp - 0x1d7ce));
+      else out += ch;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 export function normalizeSourceSearchText(value: string): string {
-  return value
+  return normalizeMathAlphanumerics(value)
     .toLocaleLowerCase('fa')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
@@ -89,9 +119,6 @@ export function retrieveGeneralMathPages(
   }).filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score || a.page.page - b.page.page);
 
-  // Prefer pages that contain every meaningful query term; a single shared word
-  // such as "انتگرال" is too weak to call a page relevant. When no page covers
-  // the full query (e.g. a paraphrase), keep only the strongest matches instead.
   const fullMatches = ranked.filter(({ matched }) => matched === flatTerms.length);
   const topScore = ranked[0]?.score ?? 0;
   const pool = fullMatches.length

@@ -1,3 +1,4 @@
+import type { AgentId } from './agents';
 import type { Language } from './types';
 
 export const SITE_NAME = 'PIMXSTUDY';
@@ -15,9 +16,11 @@ export const DEFAULT_PDF_OPTIONS: PdfExportOptions = {
 
 export interface PdfExportRequest {
   elementId: string;
+  agentId?: AgentId;
   agentName: string;
   createdAt: number;
   language: Language;
+  isExamNight?: boolean;
 }
 
 export const PDF_EXPORT_EVENT = 'pimx:pdf-export-request';
@@ -170,6 +173,7 @@ export async function exportMessageToPdf(
         <img src="${origin}${PDF_LOGO_PATH}" alt="${SITE_NAME}" />
         <div>
           <div class="pdf-brand-name">${SITE_NAME}</div>
+          ${params.isExamNight ? `<div class="pdf-brand-sub">${fa ? 'جزوهٔ فشردهٔ شب امتحان — مرور سریع برای قبولی' : 'Exam-Night Crash Guide — Rapid Pass Sheet'}</div>` : ''}
         </div>
       </div>
       <div class="pdf-meta">

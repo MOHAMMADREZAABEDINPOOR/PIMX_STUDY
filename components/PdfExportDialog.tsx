@@ -42,17 +42,24 @@ export function PdfExportDialog({ language }: { language: Language }) {
 
   if (!request) return null;
 
+  const isPersianCourse = request.agentId === 'persian';
   const rows: Array<{ key: keyof PdfExportOptions; label: string; desc: string }> = [
-    {
-      key: 'includeFormulas',
-      label: fa ? 'نمایش فرمول‌ها' : 'Include formulas',
-      desc: fa
-        ? 'فرمول‌های ریاضی در فایل چاپی نمایش داده شوند. اگر خاموش باشد، فرمول‌ها از خروجی حذف می‌شوند.'
-        : 'Render mathematical formulas in the printed file. Turn off to remove them.',
-    },
+    ...(!isPersianCourse
+      ? [
+          {
+            key: 'includeFormulas' as const,
+            label: fa ? 'نمایش فرمول‌ها' : 'Include formulas',
+            desc: fa
+              ? 'فرمول‌های ریاضی در فایل چاپی نمایش داده شوند. اگر خاموش باشد، فرمول‌ها از خروجی حذف می‌شوند.'
+              : 'Render mathematical formulas in the printed file. Turn off to remove them.',
+          },
+        ]
+      : []),
     {
       key: 'includeAnswers',
-      label: fa ? 'نمایش پاسخ و حل' : 'Include answers & solutions',
+      label: isPersianCourse
+        ? (fa ? 'نمایش پاسخ و تحلیل' : 'Include answers & analysis')
+        : (fa ? 'نمایش پاسخ و حل' : 'Include answers & solutions'),
       desc: fa
         ? 'برای برگهٔ تمرین چاپی خاموش کنید تا فقط سؤال‌ها چاپ شوند و جای پاسخ خالی بماند.'
         : 'Turn off to print only the questions and leave blank answer space.',
@@ -77,9 +84,13 @@ export function PdfExportDialog({ language }: { language: Language }) {
               {fa ? 'تنظیمات خروجی PDF' : 'PDF export options'}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              {fa
-                ? 'نسخهٔ A4 با قلم فارسی و فرمول‌های خوانا آماده می‌شود. در پنجرهٔ چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.'
-                : 'An A4 copy with typeset formulas is prepared. Choose “Save as PDF” in the print dialog.'}
+              {isPersianCourse
+                ? (fa
+                    ? 'نسخهٔ A4 با قلم فارسی خوانا آماده می‌شود. در پنجرهٔ چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.'
+                    : 'An A4 printable copy with clean typography is prepared. Choose “Save as PDF” in the print dialog.')
+                : (fa
+                    ? 'نسخهٔ A4 با قلم فارسی و فرمول‌های خوانا آماده می‌شود. در پنجرهٔ چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.'
+                    : 'An A4 copy with typeset formulas is prepared. Choose “Save as PDF” in the print dialog.')}
             </p>
           </div>
           <button

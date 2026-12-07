@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Brain, ChevronDown } from 'lucide-react';
 import type { Language } from '@/lib/types';
 import { AiLoader } from '@/components/ui/ai-loader';
@@ -36,7 +36,7 @@ function formatElapsed(seconds: number): string {
   return `${Math.floor(seconds / 60)}m ${String(Math.round(seconds % 60)).padStart(2, '0')}s`;
 }
 
-export function ThinkingPanel({ progress, reasoning, active, stage, language }: {
+export const ThinkingPanel = memo(function ThinkingPanel({ progress, reasoning, active, stage, language }: {
   progress?: string;
   reasoning?: string;
   active: boolean;
@@ -124,4 +124,4 @@ export function ThinkingPanel({ progress, reasoning, active, stage, language }: 
       </div>
     </div>
   );
-}
+});

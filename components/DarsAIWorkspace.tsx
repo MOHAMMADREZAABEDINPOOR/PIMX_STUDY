@@ -76,7 +76,6 @@ import { publicStudyProgress, splitStudyProgress, studyProgressLanguage } from '
 import { getUsageCost, type ModelPricing, type UsageRecord } from '@/lib/usage';
 import { DEFAULT_AGENT, extractClarification, streamingAnswer, type AgentId } from '@/lib/agents';
 import { DEFAULT_AVATARS, applyCustomAccent, saveAvatarStyleMap } from '@/lib/avatars';
-import { AgentSwitcher } from './AgentSwitcher';
 import { NetworkBanner } from './NetworkBanner';
 import { getTranslations } from '@/lib/i18n';
 import { EntitlementService, RemoteConfigService } from '@/lib/services';
@@ -394,7 +393,7 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     const match = (target?: {providerId?:string;modelId?:string}) => target?.providerId===providerId && target.modelId===oldId;
     const active = current.activeTarget;
     const teams = {...current.courseTeams};
-    for (const course of ['discrete','physics'] as const) {
+    for (const course of ['discrete', 'physics', 'general1', 'persian'] as const) {
       const team = teams[course]; if(!team) continue;
       const roles = {...team.roles};
       for (const role of ['solver','reviewer','synthesis'] as const) if(match(roles[role])) roles[role]={...roles[role],modelId:newId};
@@ -895,24 +894,43 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
 
       let rawAccumulated = '';
       let reasoningAccumulated = '';
+      let renderRaf: number | undefined;
       let renderTimer: ReturnType<typeof setTimeout> | undefined;
-      const cancelRender = () => { if (renderTimer !== undefined) clearTimeout(renderTimer); renderTimer = undefined; };
+      let lastRenderAt = 0;
+      const MIN_STREAM_FRAME_MS = 48;
+      const cancelRender = () => {
+        if (renderRaf !== undefined) cancelAnimationFrame(renderRaf);
+        if (renderTimer !== undefined) clearTimeout(renderTimer);
+        renderRaf = undefined;
+        renderTimer = undefined;
+      };
+      const flushStreamRender = () => {
+        renderRaf = undefined;
+        lastRenderAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const { answer, progress: candidate } = splitStudyProgress(stripStreamingAiReaction(stripStreamingMemoryTags(rawAccumulated)));
+        const progress = publicStudyProgress(candidate, progressLanguage);
+        const visible = streamingAnswer(answer);
+        setMessages((prev) => prev.map((m) => m.id === assistantMessageId ? { ...m, content: visible, reasoning: reasoningAccumulated || undefined, studyProgress: progress, fallbackNotice: latestFallbackNotice, keyRotationNotice: latestKeyRotationNotice } : m));
+      };
       const scheduleRender = () => {
-        if (renderTimer !== undefined) return;
-        renderTimer = setTimeout(() => {
-          renderTimer = undefined;
-           const { answer, progress: candidate } = splitStudyProgress(stripStreamingAiReaction(stripStreamingMemoryTags(rawAccumulated)));
-           const progress = publicStudyProgress(candidate, progressLanguage);
-          const visible = streamingAnswer(answer);
-          setMessages((prev) => prev.map((m) => m.id === assistantMessageId ? { ...m, content: visible, reasoning: reasoningAccumulated || undefined, studyProgress: progress, fallbackNotice: latestFallbackNotice, keyRotationNotice: latestKeyRotationNotice } : m));
-        }, 80);
+        if (renderRaf !== undefined || renderTimer !== undefined) return;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const wait = Math.max(0, MIN_STREAM_FRAME_MS - (now - lastRenderAt));
+        if (wait <= 4) {
+          renderRaf = requestAnimationFrame(flushStreamRender);
+        } else {
+          renderTimer = setTimeout(() => {
+            renderTimer = undefined;
+            renderRaf = requestAnimationFrame(flushStreamRender);
+          }, wait);
+        }
       };
       let latestFallbackNotice: ChatMessage['fallbackNotice'] | undefined;
       let latestKeyRotationNotice: ChatMessage['keyRotationNotice'] | undefined;
 
       try {
         // The Mizani archive is retrieved per question; the other profiles are cached.
-        const retrievesPerTurn = agent === 'general1';
+        const retrievesPerTurn = agent === 'general1' || agent === 'persian';
         let instructions = retrievesPerTurn ? undefined : profileCache.current[agent];
         // Forgetting memory invalidates earlier context for the model without erasing the transcript.
         const context = historyForApi.filter((row) => row === lastUser || row.createdAt > memory.cutoff);
@@ -1585,7 +1603,6 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
                 />
 
             <NetworkBanner language={settings.language} isOnline={isOnline} />
-            <div className="agent-mobile-switcher" data-sidebar-collapsed={settings.sidebarCollapsed}><AgentSwitcher value={agent} language={settings.language} onChange={handleChangeAgent} disabled={isStreaming} compact /></div>
             <SectionErrorBoundary language={settings.language}>
               <ChatStage
                 key={activeConversationId ?? agent}
@@ -1830,9 +1847,11 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
                       if (last) {
                         requestPdfExport({
                           elementId: `msg-prose-${last.id}`,
+                          agentId: agent,
                           agentName: AGENTS[agent].name[settings.language],
                           createdAt: last.createdAt,
                           language: settings.language,
+                          isExamNight: /شب امتحان|چک‌لیست مرور ۱۵ دقیقه‌ای|نقشهٔ اولویت شب امتحان|Exam-Night/i.test(last.content),
                         });
                       }
                     }}

@@ -187,14 +187,14 @@ export function TopHeader({
   }, [combos, search]);
 
   return (
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 backdrop-blur-md sm:px-5 pt-safe">
+    <header className="relative z-30 flex h-14 w-full shrink-0 items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-2 backdrop-blur-md sm:gap-3 sm:px-5 pt-safe">
       {/* Start Zone: Mobile Menu / Sidebar Expand + Model/Combo Selector Pill */}
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open menu"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] md:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] sm:h-10 sm:w-10 md:hidden"
         >
           <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
@@ -211,7 +211,7 @@ export function TopHeader({
         )}
 
         {/* Quick Model / Combo Selector Pill with Real ProviderLogo */}
-        <div className="relative min-w-0" ref={selectorRef}>
+        <div className="relative min-w-0 flex-1 sm:flex-initial" ref={selectorRef}>
           <button
             type="button"
             onClick={() => {
@@ -220,7 +220,7 @@ export function TopHeader({
             }}
             aria-expanded={selectorOpen}
             aria-haspopup="listbox"
-            className="flex min-h-[38px] max-w-[235px] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] sm:max-w-[330px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="flex min-h-[36px] w-full max-w-full items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] sm:min-h-[38px] sm:w-auto sm:max-w-[330px] sm:gap-2 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {activeInfo ? (
               <>
@@ -272,7 +272,7 @@ export function TopHeader({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute start-0 top-full z-40 mt-2 w-[310px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft)] sm:w-[360px]"
+                className="fixed inset-x-3 top-14 z-40 mt-1.5 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft)] sm:absolute sm:inset-x-auto sm:start-0 sm:top-full sm:mt-2 sm:w-[360px] sm:max-w-[calc(100vw-24px)]"
               >
                 <div className="relative border-b border-[var(--border-subtle)] p-2">
                   <Search
@@ -447,7 +447,7 @@ export function TopHeader({
       </div>
 
       {/* End Zone: LiveStatusButton + Token Calendar + Language + SwitchButton */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         {isAdmin && (
           <a
             href="/admin"
@@ -476,7 +476,7 @@ export function TopHeader({
             onClick={onOpenTokenCalendar}
             aria-label={language === 'fa' ? 'تقویم مصرف توکن' : 'Token Usage Calendar'}
             title={language === 'fa' ? 'تقویم مصرف توکن' : 'Token Usage Calendar'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <CalendarDays className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -486,7 +486,7 @@ export function TopHeader({
           onClick={() => onChangeLanguage(language === 'fa' ? 'en' : 'fa')}
           aria-label={language === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'}
           title={language === 'fa' ? 'Switch to English' : 'تغییر به فارسی'}
-          className="flex h-9 min-w-[38px] items-center justify-center whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="flex h-8 min-w-[32px] items-center justify-center whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:h-9 sm:min-w-[38px] sm:px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {language === 'fa' ? 'EN' : 'فا'}
         </button>
@@ -495,6 +495,7 @@ export function TopHeader({
           theme={resolvedTheme === 'light' ? 'light' : 'dark'}
           onThemeChange={onChangeTheme}
           language={language}
+          className="!h-8 !w-8 sm:!h-9 sm:!w-9"
         />
       </div>
     </header>

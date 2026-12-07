@@ -12,6 +12,7 @@ import {
   Copy,
   FileCode,
   FileDown,
+  Flame,
   FileText,
   KeyRound,
   Layers,
@@ -181,10 +182,17 @@ export function ChatStage({
   };
 
   useEffect(() => {
-    if (autoScroll && isNearBottomRef.current) {
-      bottomRef.current?.scrollIntoView({ behavior: isStreaming ? 'auto' : 'smooth' });
-    }
-    const raf = requestAnimationFrame(syncScrollEdges);
+    const raf = requestAnimationFrame(() => {
+      const el = scrollContainerRef.current;
+      if (autoScroll && isNearBottomRef.current) {
+        if (isStreaming && el) {
+          el.scrollTop = el.scrollHeight;
+        } else {
+          bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      syncScrollEdges();
+    });
     return () => cancelAnimationFrame(raf);
   }, [messages.length, activeStreamSig, isStreaming, autoScroll]);
 
@@ -290,6 +298,46 @@ export function ChatStage({
               </div>
             </motion.div>
           )}
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, delay: 0.06 }}
+            className="mb-4 w-full max-w-[600px]"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                onUseStarter(
+                  fa
+                    ? `جزوهٔ کامل و فشردهٔ شب امتحان درس «${courseDisplayName}» را آماده کن تا با خواندن سریع آن بتوانم امتحان را قبول شوم؛ شامل مهم‌ترین مباحث، فرمول‌ها/قواعد قطعی، تیپ‌سؤال‌های پرتکرار با پاسخ، تله‌های امتحانی و چک‌لیست ۱۵ دقیقه‌ای آمادهٔ خروجی PDF.`
+                    : `Create a complete, high-yield exam-night crash guide for "${courseDisplayName}" so I can review fast and pass—including priority topics, must-know formulas/rules, top exam archetypes with solutions, common traps, and a 15-minute checklist ready for PDF export.`,
+                  'exam-night'
+                )
+              }
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-gradient-to-l from-amber-500/12 via-rose-500/8 to-[var(--bg-surface)] px-4 py-3.5 text-start transition-all hover:border-amber-400 hover:shadow-[0_0_24px_-6px_rgba(245,158,11,0.35)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+                  <Flame className="h-5 w-5" strokeWidth={2} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-[var(--text-primary)]">
+                    {fa ? 'پکیج شب امتحان (آمادهٔ ذخیره PDF)' : 'Exam-Night Pass Guide (PDF Ready)'}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {fa
+                      ? `مهم‌ترین مباحث، نکات قطعی و تیپ‌سؤال‌های ${courseDisplayName} برای قبولی سریع`
+                      : `Must-know topics, rules & exam archetypes for ${courseDisplayName} to pass fast`}
+                  </span>
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-500/20 px-2.5 py-1.5 text-[11px] font-bold text-amber-300">
+                <FileDown className="h-3.5 w-3.5" />
+                <span>PDF</span>
+              </span>
+            </button>
+          </motion.div>
 
           {showStarters && (
             <div className="agent-starters">
@@ -736,9 +784,11 @@ export function ChatStage({
                             onClick={() =>
                               requestPdfExport({
                                 elementId: `msg-prose-${msg.id}`,
+                                agentId: agent,
                                 agentName: course.name[language],
                                 createdAt: msg.createdAt,
                                 language,
+                                isExamNight: /شب امتحان|چک‌لیست مرور ۱۵ دقیقه‌ای|نقشهٔ اولویت شب امتحان|Exam-Night/i.test(msg.content),
                               })
                             }
                             aria-label={fa ? 'خروجی PDF' : 'Export PDF'}
@@ -797,7 +847,7 @@ export function ChatStage({
                       onCopy={() => void handleCopy(msg.id, msg.clarification?.question ?? (msg.content || msg.attachments?.map((item) => item.name).join(', ') || ''))}
                       onReply={() => onReply(msg)}
                       onEdit={msg.content ? () => { setEditingMsgId(msg.id); setEditingDraft(msg.content); } : undefined}
-                      onExportPdf={msg.role === 'assistant' && msg.content ? () => requestPdfExport({ elementId: `msg-prose-${msg.id}`, agentName: course.name[language], createdAt: msg.createdAt, language }) : undefined}
+                      onExportPdf={msg.role === 'assistant' && msg.content ? () => requestPdfExport({ elementId: `msg-prose-${msg.id}`, agentId: agent, agentName: course.name[language], createdAt: msg.createdAt, language, isExamNight: /شب امتحان|چک‌لیست مرور ۱۵ دقیقه‌ای|نقشهٔ اولویت شب امتحان|Exam-Night/i.test(msg.content) }) : undefined}
                       onPatch={(patch) => onPatch(msg, patch)}
                       onDelete={() => setPendingDeleteMsgId(msg.id)}
                       onBranch={() => onBranch(msg)}

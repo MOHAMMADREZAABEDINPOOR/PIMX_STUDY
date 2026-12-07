@@ -133,6 +133,7 @@ const MODE_KEYS: StudyMode[] = [
   'quiz',
   'summarize',
   'exam-prep',
+  'exam-night',
   'error-check',
   'cheat-sheet',
   'socratic',
@@ -304,6 +305,14 @@ const GUIDE_MODE_EXTRAS: Record<
     tipEn: 'Compact formula sheet with SI units and validity bounds.',
     checksFa: ['فرمول‌های کلیدی کنار هم', 'ذکر شرط اعتبار هر رابطه', 'واحدها و ثابت‌های SI'],
     checksEn: ['Side-by-side formulas', 'Validity conditions', 'SI units & constants'],
+  },
+  'exam-night': {
+    effortFa: 'زیاد',
+    effortEn: 'High',
+    tipFa: 'جزوهٔ فشردهٔ شب امتحان برای قبولی سریع با ساختار آمادهٔ چاپ PDF.',
+    tipEn: 'Rapid exam-night survival guide formatted for instant A4 PDF export.',
+    checksFa: ['اولویت فصل‌های مهم', 'فرمول‌ها و تیپ‌سؤال‌های قطعی', 'چک‌لیست ۱۵ دقیقه‌ای و خروجی PDF'],
+    checksEn: ['High-yield topic priority', 'Must-know formulas & archetypes', '15-min checklist & PDF export'],
   },
   socratic: {
     effortFa: 'زیاد',

@@ -29,7 +29,7 @@ export function LiveStudyAvatar({
     >
       {/* Dynamic color-reactive ambient aura */}
       <span
-        className={`pointer-events-none absolute -inset-1.5 rounded-full opacity-55 blur-md transition-colors duration-300 ${
+        className={`pointer-events-none absolute -inset-1.5 rounded-full opacity-60 transition-colors duration-300 will-change-[opacity] ${
           working ? 'animate-pulse' : ''
         }`}
         style={{
@@ -43,6 +43,7 @@ export function LiveStudyAvatar({
           style={{
             borderColor: `${ring}88`,
             animation: `tutor-spin ${working ? '3.5s' : '12s'} linear infinite`,
+            willChange: 'transform',
           }}
         />
       )}

@@ -51,7 +51,7 @@ test('Mizani retrieval handles English topics and reports missing evidence', () 
 
 test('the General I model prompt has no external-source fallback', () => {
   const prompt = buildStudySystemPrompt('auto', { agentId: 'general1' });
-  assert.match(prompt, /only evidence/);
+  assert.match(prompt, /Mizani General Mathematics I/);
   assert.doesNotMatch(prompt, /ask the student via a darsai-question card whether to use/);
   assert.doesNotMatch(buildStudySystemPrompt('auto', { agentId: 'physics' }), /whether to use general textbook/);
   assert.match(buildStudySystemPrompt('auto', { agentId: 'physics' }), /solve directly with the standard method from general knowledge/);

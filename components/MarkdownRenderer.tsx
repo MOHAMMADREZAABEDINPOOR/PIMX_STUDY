@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, memo } from 'react';
+import React, { useState, useMemo, memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -20,7 +20,23 @@ interface MarkdownRendererProps {
   isStreaming?: boolean;
 }
 
-function CodeBlock({
+const REMARK_PLUGINS_PLAIN = [remarkGfm];
+const REMARK_PLUGINS_LATEX = [
+  remarkGfm,
+  [remarkMath, { singleDollarTextMath: true }] as [typeof remarkMath, { singleDollarTextMath: boolean }],
+];
+const REHYPE_PLUGINS_PLAIN: never[] = [];
+const REHYPE_PLUGINS_LATEX = [
+  [
+    rehypeKatex,
+    { strict: false, throwOnError: false, trust: false, maxExpand: 250, maxSize: 10 },
+  ] as [
+    typeof rehypeKatex,
+    { strict: boolean; throwOnError: boolean; trust: boolean; maxExpand: number; maxSize: number },
+  ],
+];
+
+const CodeBlock = memo(function CodeBlock({
   code,
   languageName,
   theme,
@@ -93,7 +109,7 @@ function CodeBlock({
       </div>
     </div>
   );
-}
+});
 
 const FONT_SIZE_CLASS: Record<ChatFontSize, string> = {
   sm: 'text-[14px]',
@@ -122,8 +138,8 @@ function normalizeLatexDelimiters(raw: string): string {
 
       // Some providers emit a whole equation as a plain Markdown paragraph.
       // Only promote math-only lines; leave prose, code and explicit math alone.
-      out = out.split(/(\$\$[\s\S]*?\$\$|\$[^\n$]+\$)/g).map((part, index) => {
-        if (index % 2) return part;
+      out = out.split(/(\$\$[\s\S]*?\$\$|\$[^\n$]+\$)/g).map((part, idx) => {
+        if (idx % 2) return part;
         return part.replace(/^[ \t]*(\S[^\n]*?)[ \t]*$/gm, (line, expression: string) => {
           if (/[^\x20-\x7e−×÷≤≥≠≈π√∞∑]/u.test(expression) || /^(?:[#>]|[-*+]\s|\d+\.\s)/.test(expression)) return line;
           const hasTex = /\\(?:overline|underline|frac|dfrac|sqrt|sum|int|ln|arg|left|right|mathbb|mathrm|begin|cdot|times|approx|quad|sin|cos|tan|arctan)\b/.test(expression);
@@ -133,7 +149,7 @@ function normalizeLatexDelimiters(raw: string): string {
       }).join('');
 
       // Convert inline parenthesized TeX only after preserving whole equations.
-      out = out.split(/(\$\$[\s\S]*?\$\$|\$[^\n$]+\$)/g).map((part, index) => index % 2 ? part : part.replace(
+      out = out.split(/(\$\$[\s\S]*?\$\$|\$[^\n$]+\$)/g).map((part, idx) => idx % 2 ? part : part.replace(
         /\(\s*([^()\n]*\\(?:mathrm|frac|Delta|vec|bar|hat|approx|cdot|times|sqrt|theta|pi|alpha|beta|gamma|le|ge|neq)[^()\n]*)\s*\)/g,
         (_, inner: string) => `$${inner.trim()}$`,
       )).join('');
@@ -143,6 +159,165 @@ function normalizeLatexDelimiters(raw: string): string {
     .join('');
 }
 
+/**
+ * Splits Markdown into top-level blocks on blank lines while keeping fenced code blocks,
+ * display math blocks ($$...$$ and \[...\]), and consecutive list/table blocks intact.
+ * During streaming, completed blocks stay referentially unchanged and skip Markdown/KaTeX re-parsing.
+ */
+function splitMarkdownBlocks(raw: string): string[] {
+  const lines = raw.split('\n');
+  const blocks: string[] = [];
+  let buf: string[] = [];
+  let fenceChar: string | null = null;
+  let inDollarMath = false;
+  let inBracketMath = false;
+
+  const flush = () => {
+    if (buf.length > 0) {
+      const joined = buf.join('\n').trim();
+      if (joined) blocks.push(joined);
+      buf = [];
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (fenceChar) {
+      buf.push(line);
+      if (trimmed.startsWith(fenceChar)) {
+        fenceChar = null;
+      }
+      continue;
+    }
+
+    const fenceMatch = trimmed.match(/^(`{3,}|~{3,})/);
+    if (fenceMatch && !inDollarMath && !inBracketMath) {
+      fenceChar = fenceMatch[1][0].repeat(3);
+      buf.push(line);
+      continue;
+    }
+
+    if (inDollarMath) {
+      buf.push(line);
+      if (trimmed === '$$' || trimmed.endsWith('$$')) {
+        inDollarMath = false;
+      }
+      continue;
+    }
+
+    if (inBracketMath) {
+      buf.push(line);
+      if (trimmed.includes('\\]')) {
+        inBracketMath = false;
+      }
+      continue;
+    }
+
+    if (trimmed === '$$' || (trimmed.startsWith('$$') && !trimmed.slice(2).includes('$$'))) {
+      inDollarMath = true;
+      buf.push(line);
+      continue;
+    }
+
+    if (trimmed.startsWith('\\[') && !trimmed.includes('\\]')) {
+      inBracketMath = true;
+      buf.push(line);
+      continue;
+    }
+
+    if (trimmed === '') {
+      flush();
+      continue;
+    }
+
+    buf.push(line);
+  }
+
+  flush();
+  return blocks;
+}
+
+const MarkdownBlock = memo(function MarkdownBlock({
+  source,
+  theme,
+  language,
+  renderLatex,
+}: {
+  source: string;
+  theme: ThemeMode;
+  language: Language;
+  renderLatex: boolean;
+}) {
+  const remarkPlugins = renderLatex ? REMARK_PLUGINS_LATEX : REMARK_PLUGINS_PLAIN;
+  const rehypePlugins = renderLatex ? REHYPE_PLUGINS_LATEX : REHYPE_PLUGINS_PLAIN;
+
+  const renderedContent = useMemo(
+    () => (renderLatex ? normalizeLatexDelimiters(source) : source),
+    [source, renderLatex],
+  );
+
+  const blockDir = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(source) ? 'rtl' : 'auto';
+
+  const components = useMemo(
+    () => ({
+      img: ({ alt }: { alt?: string }) => (alt ? <span>{alt}</span> : null),
+      p: ({ children }: { children?: React.ReactNode }) => <p dir={blockDir}>{children}</p>,
+      ul: ({ children }: { children?: React.ReactNode }) => <ul dir={blockDir}>{children}</ul>,
+      ol: ({ children }: { children?: React.ReactNode }) => <ol dir={blockDir}>{children}</ol>,
+      li: ({ children }: { children?: React.ReactNode }) => <li dir={blockDir}>{children}</li>,
+      blockquote: ({ children }: { children?: React.ReactNode }) => <blockquote dir={blockDir}>{children}</blockquote>,
+      h1: ({ children }: { children?: React.ReactNode }) => <h1 dir={blockDir}>{children}</h1>,
+      h2: ({ children }: { children?: React.ReactNode }) => <h2 dir={blockDir}>{children}</h2>,
+      h3: ({ children }: { children?: React.ReactNode }) => <h3 dir={blockDir}>{children}</h3>,
+      h4: ({ children }: { children?: React.ReactNode }) => <h4 dir={blockDir}>{children}</h4>,
+      table: ({ children }: { children?: React.ReactNode }) => (
+        <div className="darsai-scroll my-3.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40">
+          <table className="m-0 w-full border-collapse text-sm">{children}</table>
+        </div>
+      ),
+      a: ({ href, children }: { href?: string; children?: React.ReactNode }) => {
+        const safe = sanitizeHref(href);
+        if (!safe) return <span>{children}</span>;
+        return (
+          <a href={safe} target="_blank" rel="noopener noreferrer">
+            {children}
+          </a>
+        );
+      },
+      code: ({ className, children }: { className?: string; children?: React.ReactNode }) => {
+        const match = /language-([\w-]+)/.exec(className || '');
+        const text = String(children ?? '');
+        const isBlock = Boolean(match) || text.includes('\n');
+        if (isBlock) {
+          return (
+            <CodeBlock
+              code={text}
+              languageName={match ? match[1] : 'text'}
+              theme={theme}
+              uiLang={language}
+            />
+          );
+        }
+        return <code className={className}>{children}</code>;
+      },
+    }),
+    [theme, language, blockDir],
+  );
+
+  return (
+    <ReactMarkdown
+      skipHtml
+      remarkPlugins={remarkPlugins}
+      rehypePlugins={rehypePlugins}
+      components={components}
+    >
+      {renderedContent}
+    </ReactMarkdown>
+  );
+});
+
 export const MarkdownRenderer = memo(function MarkdownRenderer({
   content,
   theme,
@@ -151,58 +326,22 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
   renderLatex = true,
   isStreaming,
 }: MarkdownRendererProps) {
-  const remarkPlugins = renderLatex ? [remarkGfm, [remarkMath, { singleDollarTextMath: true }] as [typeof remarkMath, { singleDollarTextMath: boolean }]] : [remarkGfm];
-  const rehypePlugins = renderLatex ? [[rehypeKatex, { strict: false, throwOnError: false, trust: false, maxExpand: 250, maxSize: 10 }] as [typeof rehypeKatex, { strict: boolean; throwOnError: boolean; trust: boolean; maxExpand: number; maxSize: number }]] : [];
-  const renderedContent = renderLatex ? normalizeLatexDelimiters(content) : content;
+  const blocks = useMemo(() => {
+    if (!isStreaming) return [content];
+    return splitMarkdownBlocks(content);
+  }, [content, isStreaming]);
 
   return (
-    <div className={`darsai-prose ${FONT_SIZE_CLASS[fontSize]}`} dir="auto">
-      <ReactMarkdown
-        skipHtml
-        remarkPlugins={remarkPlugins}
-        rehypePlugins={rehypePlugins}
-        components={{
-          img: ({ alt }) => alt ? <span>{alt}</span> : null,
-          p: ({ children }) => <p dir="auto">{children}</p>,
-          li: ({ children }) => <li dir="auto">{children}</li>,
-          table: ({ children }) => (
-            <div className="darsai-scroll my-3.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40">
-              <table className="m-0 w-full border-collapse text-sm">{children}</table>
-            </div>
-          ),
-          a: ({ href, children }) => {
-            const safe = sanitizeHref(href);
-            if (!safe) return <span>{children}</span>;
-            return (
-              <a href={safe} target="_blank" rel="noopener noreferrer">
-                {children}
-              </a>
-            );
-          },
-          code: ({ className, children }) => {
-            const match = /language-([\w-]+)/.exec(className || '');
-            const text = String(children ?? '');
-            const isBlock = Boolean(match) || text.includes('\n');
-            if (isBlock) {
-              return (
-                <CodeBlock
-                  code={text}
-                  languageName={match ? match[1] : 'text'}
-                  theme={theme}
-                  uiLang={language}
-                />
-              );
-            }
-            return (
-              <code className={className}>
-                {children}
-              </code>
-            );
-          },
-        }}
-      >
-        {renderedContent}
-      </ReactMarkdown>
+    <div className={`darsai-prose ${FONT_SIZE_CLASS[fontSize]}`} dir={/[\u0600-\u06FF]/.test(content) ? 'rtl' : 'auto'}>
+      {blocks.map((block, index) => (
+        <MarkdownBlock
+          key={isStreaming ? `s-${index}` : 'full'}
+          source={block}
+          theme={theme}
+          language={language}
+          renderLatex={renderLatex}
+        />
+      ))}
       {isStreaming && content.trim() ? <span className="darsai-stream-cursor" data-pdf-skip aria-hidden="true" /> : null}
     </div>
   );

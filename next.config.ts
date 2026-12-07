@@ -27,14 +27,16 @@ const nextConfig: NextConfig = {
             "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://cdn.jsdelivr.net https://unpkg.com",
             "media-src 'self' blob: data:", "frame-src https://challenges.cloudflare.com", 
             "font-src 'self' data:", `connect-src 'self' https: http://localhost:* http://127.0.0.1:*${dev ? ' ws: wss:' : ''}`,
-            "object-src 'none'", "base-uri 'self'", dev ? "frame-ancestors 'self' https: http://localhost:*" : "frame-ancestors 'none'", "form-action 'self'", "manifest-src 'self'", "worker-src 'self' blob:",
+            "object-src 'none'", "base-uri 'self'", dev ? "frame-ancestors 'self' https: http://localhost:*" : "frame-ancestors 'none'", "form-action 'self'", "manifest-src 'self'", "worker-src 'self' blob:", ...(dev ? [] : ["upgrade-insecure-requests"]),
           ].join('; ');
           const security = [
             { key: 'Content-Security-Policy', value: csp },
             { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'X-Frame-Options', value: 'DENY' },
+            { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
             { key: 'Referrer-Policy', value: 'no-referrer' },
             { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
-            ...(process.env.SITE_URL?.startsWith('https://') ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
+            ...(!dev ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' }] : []),
           ];
           return [
             { source: '/:path*', headers: security },

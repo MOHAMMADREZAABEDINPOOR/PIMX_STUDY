@@ -1,7 +1,24 @@
 import type { Metadata } from 'next';
 
+export const SITE_NAME = 'PIMXSTUDY';
+export const DEFAULT_SITE_URL = 'https://pimxstudy.pages.dev';
+export const DEFAULT_CONTACT_EMAIL = 'mohammadrezaabedinpoor6@gmail.com';
+
 export const SITE_DESCRIPTION =
-  'PIMXSTUDY؛ فضای مطالعهٔ هوشمند و فارسی برای ریاضی گسسته و فیزیک ۱ با نوار تفکر زنده، رفع ابهام و اتصال چندمدله.';
+  'PIMXSTUDY؛ دستیار هوش مصنوعی فارسی و تخصصی دانشجویان برای حل تمرین و جزوهٔ شب امتحان ریاضی عمومی ۱ (میزانی)، ریاضی گسسته، فیزیک ۱ و فارسی عمومی (شکارستان ادب) با خروجی PDF و اتصال چندمدله.';
+
+export const SITE_KEYWORDS = [
+  'PIMXSTUDY',
+  'هوش مصنوعی درسی',
+  'حل تمرین ریاضی عمومی ۱',
+  'جزوه ریاضی عمومی ۱ میزانی',
+  'حل تمرین ریاضی گسسته',
+  'حل تمرین فیزیک ۱ دانشگاه',
+  'درسنامه فارسی عمومی شکارستان ادب',
+  'جزوه شب امتحان PDF',
+  'دستیار مطالعه هوشمند فارسی',
+  'چت بات آموزشی دانشجویی',
+];
 
 function configuredUrl(value: string | undefined, protocols: string[]) {
   if (!value) return undefined;
@@ -14,13 +31,16 @@ function configuredUrl(value: string | undefined, protocols: string[]) {
   return undefined;
 }
 
-const site = configuredUrl(process.env.SITE_URL, ['https:']);
+const site = configuredUrl(process.env.SITE_URL || DEFAULT_SITE_URL, ['https:']);
 export const siteOrigin =
-  site && site.pathname === '/' && !site.search && !site.hash ? site.origin : undefined;
-const contact = process.env.CONTACT_EMAIL?.trim();
+  site && site.pathname === '/' && !site.search && !site.hash ? site.origin : DEFAULT_SITE_URL;
+
+const contact = (process.env.CONTACT_EMAIL || DEFAULT_CONTACT_EMAIL).trim();
 export const contactEmail =
-  contact && /^[^\s?&#@]+@[^\s?&#@]+\.[^\s?&#@]+$/.test(contact) ? contact : undefined;
+  contact && /^[^\s?&#@]+@[^\s?&#@]+\.[^\s?&#@]+$/.test(contact) ? contact : DEFAULT_CONTACT_EMAIL;
+
 export const analyticsEnabled = process.env.ENABLE_ANALYTICS === '1';
+
 export const publicPaths = [
   '/',
   '/about',
@@ -39,49 +59,50 @@ export function pageMeta(
   path: string,
   index = true
 ): Metadata {
-  const name = `${title} | PIMXSTUDY`;
+  const name = title.includes('PIMXSTUDY') ? title : `${title} | PIMXSTUDY`;
+  const ogImageUrl = new URL('/share.webp', siteOrigin);
   return {
     title: name,
     description,
-    alternates: siteOrigin ? { canonical: new URL(path, siteOrigin) } : undefined,
-    robots: { index: Boolean(siteOrigin && index), follow: Boolean(siteOrigin && index) },
+    keywords: SITE_KEYWORDS,
+    authors: [{ name: 'PIMXSTUDY' }],
+    creator: 'PIMXSTUDY',
+    publisher: 'PIMXSTUDY',
+    category: 'education',
+    alternates: { canonical: new URL(path, siteOrigin) },
+    robots: {
+      index,
+      follow: index,
+      googleBot: {
+        index,
+        follow: index,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
     openGraph: {
       title: name,
       description,
       type: 'website',
       locale: 'fa_IR',
+      alternateLocale: ['en_US'],
       siteName: 'PIMXSTUDY',
-      ...(siteOrigin
-        ? {
-            url: new URL(path, siteOrigin),
-            images: [
-              {
-                url: new URL(
-                  '/assets/aistudio/Gemini_Generated_Image_8qi5o58qi5o58qi5_d87a31ad.jpg',
-                  siteOrigin
-                ),
-                width: 1024,
-                height: 1024,
-                alt: 'PIMXSTUDY — ریاضی گسسته و فیزیک ۱',
-              },
-            ],
-          }
-        : {}),
+      url: new URL(path, siteOrigin),
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: 'PIMXSTUDY — دستیار هوشمند ریاضی عمومی ۱، ریاضی گسسته، فیزیک ۱ و فارسی عمومی',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: name,
       description,
-      ...(siteOrigin
-        ? {
-            images: [
-              new URL(
-                '/assets/aistudio/Gemini_Generated_Image_8qi5o58qi5o58qi5_d87a31ad.jpg',
-                siteOrigin
-              ),
-            ],
-          }
-        : {}),
+      images: [ogImageUrl],
     },
   };
 }

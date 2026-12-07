@@ -29,6 +29,7 @@ export type StudyMode =
   | 'quiz'
   | 'summarize'
   | 'exam-prep'
+  | 'exam-night'
   | 'error-check'
   | 'cheat-sheet'
   | 'socratic';

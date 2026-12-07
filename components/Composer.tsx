@@ -17,6 +17,7 @@ import {
   FileCode,
   FileSpreadsheet,
   FileText,
+  Flame,
   GraduationCap,
   HelpCircle,
   Lightbulb,
@@ -135,6 +136,13 @@ const MODE_META: Record<
     badgeText: 'text-rose-600 dark:text-rose-300',
     badgeBorder: 'border-rose-500/35',
   },
+  'exam-night': {
+    Icon: Flame,
+    dotColor: 'bg-amber-500',
+    badgeBg: 'bg-amber-500/16',
+    badgeText: 'text-amber-600 dark:text-amber-300',
+    badgeBorder: 'border-amber-500/45',
+  },
   'error-check': {
     Icon: CheckCircle2,
     dotColor: 'bg-cyan-500',
@@ -160,6 +168,7 @@ const MODE_META: Record<
 
 const MODE_ORDER: StudyMode[] = [
   'auto',
+  'exam-night',
   'default',
   'concept',
   'step-by-step',

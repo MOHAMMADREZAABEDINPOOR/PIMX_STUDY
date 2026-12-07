@@ -71,6 +71,14 @@ function compressImageFile(
       URL.revokeObjectURL(url);
       let { naturalWidth: w, naturalHeight: h } = img;
       if (!w || !h || w * h > 25_000_000) { reject(new Error('Image dimensions exceed the decoding limit')); return; }
+      // Preserve untouched original pixels when the image is already within limits
+      // so thin math bars (conjugate overlines, fraction lines, primes, minus signs) never blur.
+      if (w <= maxDim && h <= maxDim && file.size <= 1_800_000) {
+        readAsDataUrl(file)
+          .then((dataUrl) => resolve({ dataUrl, width: w, height: h, size: file.size }))
+          .catch(reject);
+        return;
+      }
       if (w > maxDim || h > maxDim) {
         const ratio = Math.min(maxDim / w, maxDim / h);
         w = Math.round(w * ratio);
@@ -84,9 +92,11 @@ function compressImageFile(
         reject(new Error('Canvas unavailable'));
         return;
       }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, w, h);
-      const outputMime = file.type === 'image/png' && w * h < 1_600_000 ? 'image/png' : 'image/jpeg';
-      const dataUrl = canvas.toDataURL(outputMime, 0.92);
+      const outputMime = file.type === 'image/png' && w * h < 2_500_000 ? 'image/png' : 'image/jpeg';
+      const dataUrl = canvas.toDataURL(outputMime, 0.95);
       const approxBytes = Math.round((dataUrl.length * 3) / 4);
       resolve({ dataUrl, width: w, height: h, size: approxBytes });
     };

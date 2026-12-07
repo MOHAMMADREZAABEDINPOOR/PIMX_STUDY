@@ -30,7 +30,7 @@ export function AiLoader({
   if (variant === 'dots') {
     return (
       <div
-        className={`inline-flex w-fit items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/85 px-3 py-1.5 backdrop-blur-md ${className}`}
+        className={`inline-flex w-fit items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 ${className}`}
       >
         <div
           className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-[ai-dots-think_1.4s_ease-in-out_infinite]"
@@ -75,7 +75,7 @@ export function AiLoader({
         <div className="absolute inset-0 rounded-full border-[2.5px] border-[var(--border-subtle)]" />
         <svg className="h-full w-full animate-[spin_2s_linear_infinite]" viewBox="0 0 50 50">
           <circle
-            className="fill-none stroke-[var(--accent)] stroke-[4] animate-[ai-loading-ring_1.5s_ease-in-out_infinite] drop-shadow-[0_0_6px_var(--accent-glow)]"
+            className="fill-none stroke-[var(--accent)] stroke-[4] animate-[ai-loading-ring_1.5s_ease-in-out_infinite]"
             strokeLinecap="round"
             cx="25"
             cy="25"

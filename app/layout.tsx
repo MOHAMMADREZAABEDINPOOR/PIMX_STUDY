@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Vazirmatn } from 'next/font/google';
 import './globals.css';
 import './account.css';
-import { pageMeta, SITE_DESCRIPTION, siteOrigin } from '@/lib/site';
+import { contactEmail, pageMeta, SITE_DESCRIPTION, siteOrigin } from '@/lib/site';
 import { SitePrefsProvider } from '@/components/site/SiteContext';
 import { AccountProvider } from '@/components/site/AccountContext';
 import { AnimateUIProvider } from '@animate-ui/react/provider';
@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  ...pageMeta('PIMXSTUDY — مطالعهٔ هوشمند ریاضی گسسته و فیزیک ۱', SITE_DESCRIPTION, '/'),
+  ...pageMeta('PIMXSTUDY — دستیار هوش مصنوعی درسی، حل تمرین و جزوهٔ شب امتحان', SITE_DESCRIPTION, '/'),
   metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   manifest: '/manifest.webmanifest',
   applicationName: 'PIMXSTUDY',
@@ -49,6 +49,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
       { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
       { url: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
     ],
@@ -76,6 +77,46 @@ const PRE_HYDRATION_SCRIPT = `(function(){try{
   el.dir=l==='en'?'ltr':'rtl';
 }catch(e){}})();`;
 
+const JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: siteOrigin,
+      name: 'PIMXSTUDY',
+      description: SITE_DESCRIPTION,
+      inLanguage: ['fa-IR', 'en-US'],
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${siteOrigin}/#app`,
+      name: 'PIMXSTUDY',
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Web, Android, iOS, Windows, macOS',
+      url: siteOrigin,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'fa-IR',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        'حل گام‌به‌گام ریاضی عمومی ۱ (جزوهٔ میزانی)',
+        'دستیار تخصصی ریاضی گسسته و فیزیک ۱',
+        'درسنامه و تحلیل فارسی عمومی (شکارستان ادب)',
+        'پکیج فشردهٔ شب امتحان با خروجی PDF A4',
+        '۱۱ حالت مطالعه هوشمند و اتصال چندمدله BYOK',
+      ],
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#org`,
+      name: 'PIMXSTUDY',
+      url: siteOrigin,
+      logo: `${siteOrigin}/pwa-512x512.png`,
+      email: contactEmail,
+    },
+  ],
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -89,6 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: PRE_HYDRATION_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       </head>
       <body
         className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]"

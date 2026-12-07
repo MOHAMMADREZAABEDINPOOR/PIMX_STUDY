@@ -100,6 +100,7 @@ export const DEFAULT_AVATARS: Record<AgentId, AgentAvatarSelection> = {
   discrete: { shapeId: 'blob', colorId: 'amber', flowId: 'lattice', tone: 'standard' },
   physics: { shapeId: 'diamond', colorId: 'emerald', flowId: 'orbit', tone: 'standard' },
   general1: { shapeId: 'atom', colorId: 'fuchsia', flowId: 'prism', tone: 'standard' },
+  persian: { shapeId: 'owl', colorId: 'teal', flowId: 'folio', tone: 'standard' },
 };
 
 const STORAGE_KEY = 'darsai-agent-avatars';
@@ -125,6 +126,7 @@ function parseAvatarStore(): Record<AgentId, AgentAvatarSelection> {
       discrete: { ...DEFAULT_AVATARS.discrete, ...(obj.discrete ?? {}) },
       physics: { ...DEFAULT_AVATARS.physics, ...(obj.physics ?? {}) },
       general1: { ...DEFAULT_AVATARS.general1, ...(obj.general1 ?? {}) },
+      persian: { ...DEFAULT_AVATARS.persian, ...(obj.persian ?? {}) },
     };
     return cachedParsed;
   } catch {
@@ -157,6 +159,7 @@ export function saveAvatarStyleMap(map: Partial<Record<AgentId, AgentAvatarSelec
     discrete: { ...DEFAULT_AVATARS.discrete, ...(map.discrete ?? {}) },
     physics: { ...DEFAULT_AVATARS.physics, ...(map.physics ?? {}) },
     general1: { ...DEFAULT_AVATARS.general1, ...(map.general1 ?? {}) },
+    persian: { ...DEFAULT_AVATARS.persian, ...(map.persian ?? {}) },
   };
   const raw = JSON.stringify(merged);
   cachedRaw = raw;

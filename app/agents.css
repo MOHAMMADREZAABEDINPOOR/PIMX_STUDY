@@ -29,10 +29,6 @@
 .agent-switch[aria-pressed='true'] { color: var(--text-primary); background: var(--bg-elevated); border-color: var(--border-subtle); font-weight: 650; }
 .agent-switch:hover:not(:disabled) { background: var(--bg-elevated); }
 .agent-switch:disabled { opacity: .65; cursor: wait; }
-.agent-mobile-switcher { display: none; flex: none; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); }
-.agent-compact { display: flex; gap: 6px; padding: 5px 12px; }
-.agent-compact .agent-switch { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: .81rem; justify-content: center; }
-@media (max-width: 767px) { .agent-mobile-switcher { display: block; } }
 
 .agent-starters { width: min(100%, 600px); }
 .agent-starters h2 { margin-block-end: 10px; font-size: .82rem; font-weight: 600; color: var(--text-muted); }

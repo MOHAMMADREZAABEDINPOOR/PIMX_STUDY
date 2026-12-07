@@ -73,16 +73,17 @@ export function stripRepeatedGreeting(text: string, hasPriorAssistant: boolean):
   return text;
 }
 
-export function pickFallbackStudyReaction(userText: string, agent: 'discrete' | 'physics' | 'general1'): string {
+export function pickFallbackStudyReaction(userText: string, agent: 'discrete' | 'physics' | 'general1' | 'persian'): string {
   const text = userText.trim();
-  if (!text) return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : '🧮';
+  if (!text) return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '📖' : '🧮';
   if (/[\?؟]|چرا|چطور|چیست|کدام|توضیح/.test(text)) {
-    return agent === 'physics' ? '🔬' : agent === 'general1' ? '📘' : '🤔';
+    return agent === 'physics' ? '🔬' : agent === 'general1' ? '📘' : agent === 'persian' ? '📚' : '🤔';
   }
   if (/امتحان|تمرین|نمونه|آزمون|کوئیز|quiz|exam/i.test(text)) return '🎯';
   if (/اثبات|برهان|ماتریس|گراف|رابطه|مجموعه|منطق/.test(text)) return '🧮';
   if (/انتگرال|مشتق|حد|پیوستگی|عدد مختلط|تابع|ریاضی عمومی/.test(text)) return '∫';
   if (/سرعت|شتاب|نیرو|بردار|انرژی|نمودار|حرکت|فیزیک/.test(text)) return '⚡';
+  if (/آرایه|شعر|غزل|مثنوی|قصیده|حافظ|سعدی|فردوسی|مولوی|نظامی|بیت|قافیه|دستور|املا|نگارش|ادبیات|فارسی/.test(text)) return '📖';
   if (/درست|چک|بررسی|غلط|اشتباه|حل من/.test(text)) return '🧐';
-  return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : '💡';
+  return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '✍️' : '💡';
 }

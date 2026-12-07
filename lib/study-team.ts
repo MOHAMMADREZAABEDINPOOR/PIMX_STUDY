@@ -23,6 +23,11 @@ const briefs: Record<AgentId, Record<StudyRole, string>> = {
     reviewer: 'Independently verify algebra, signs, domains, branches, endpoints, constants and differentiation/substitution checks.',
     synthesis: 'Reconcile the derivations and present a concise solution matching the supplied General Mathematics I notes.',
   },
+  persian: {
+    solver: 'Independently analyze the Persian literature, grammar, rhetoric, or writing question strictly according to Shekarestan-e Adab.',
+    reviewer: 'Independently verify literary device names, poem/author attributions, grammar classifications, spelling rules, and chapter/page citations.',
+    synthesis: 'Reconcile the analyses and present a clear, accurate Persian response matching Shekarestan-e Adab.',
+  },
 };
 
 export function resolveTeamRole(team: CourseTeam, role: StudyRole, selected: ResolvedRouteCandidate[], providers: ProviderConfig[]) {

@@ -354,6 +354,11 @@ const en: Translations = {
       short: 'Auto',
       desc: 'Automatically selects the best solving or tutoring strategy for your question.',
     },
+    'exam-night': {
+      label: 'Exam Night',
+      short: 'Exam Night',
+      desc: 'High-yield survival guide & rapid review for exam night.',
+    },
     default: {
       label: 'Standard Tutor',
       short: 'Tutor',
@@ -796,6 +801,11 @@ const fa: Translations = {
       label: 'خودکار (هوشمند)',
       short: 'خودکار',
       desc: 'مدل با تحلیل پرسش شما، بهترین روش آموزش، حل گام‌به‌گام یا خلاصه‌سازی را خودکار برمی‌گزیند.',
+    },
+    'exam-night': {
+      label: 'شب امتحان',
+      short: 'شب امتحان',
+      desc: 'جزوهٔ فشرده، نکات قطعی و مرور سریع برای شب امتحان.',
     },
     default: {
       label: 'عادی (معلم استاندارد)',

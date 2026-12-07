@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CLARIFICATION_RULE, isAgentId } from '@/lib/agents';
 import { generalMathSourceContext } from '@/lib/agent-profiles/general1/profile';
+import { persianSourceContext } from '@/lib/agent-profiles/persian/profile';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,21 +12,34 @@ export async function GET(request: Request, { params }: { params: Promise<{ agen
   const { agent } = await params;
   if (!isAgentId(agent)) return new Response(null, { status: 404 });
   const profiles = join(process.cwd(), 'lib', 'agent-profiles');
-  const courseNames = agent === 'general1'
-    ? ['instructions', 'general-math-methods']
-    : agent === 'discrete'
-      ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02']
-      : ['instructions', 'physics-1-methods', 'session-01'];
+  const courseNames =
+    agent === 'general1'
+      ? ['instructions', 'general-math-methods', 'course-summary']
+      : agent === 'persian'
+        ? ['instructions']
+        : agent === 'discrete'
+          ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02']
+          : ['instructions', 'physics-1-methods', 'session-01'];
+
+  const includeShared = agent === 'discrete' || agent === 'physics';
   const parts = await Promise.all([
     ...courseNames.map((name) => readFile(join(profiles, agent, `${name}.md`), 'utf8')),
-    ...(agent === 'general1' ? [] : shared.map((name) => readFile(join(profiles, 'physics', `${name}.md`), 'utf8'))),
+    ...(includeShared ? shared.map((name) => readFile(join(profiles, 'physics', `${name}.md`), 'utf8')) : []),
   ]);
+
   const query = new URL(request.url).searchParams.get('q') ?? '';
-  const context = agent === 'general1'
-    ? generalMathSourceContext(query)
-    : `# اجرای وب\n${CLARIFICATION_RULE}`;
+  const sourceContext =
+    agent === 'general1'
+      ? generalMathSourceContext(query)
+      : agent === 'persian'
+        ? persianSourceContext(query)
+        : null;
+
+  const webRule = `# اجرای وب\n${CLARIFICATION_RULE}`;
+  const allParts = sourceContext ? [...parts, sourceContext, webRule] : [...parts, webRule];
+
   return Response.json(
-    { instructions: [...parts, context].join('\n\n---\n\n') },
+    { instructions: allParts.join('\n\n---\n\n') },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
