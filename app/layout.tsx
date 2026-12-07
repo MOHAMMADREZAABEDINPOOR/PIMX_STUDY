@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 
 const PRE_HYDRATION_SCRIPT = `(function(){try{
   var t=localStorage.getItem('darsai-theme');
-  var isLight=(t==='light');
+  var isLight=(t==='light')||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
   var p=isLight?'minimal-light':'modern-dark';
   var resolved=isLight?'light':'dark';
   var l=localStorage.getItem('darsai-lang')||'fa';

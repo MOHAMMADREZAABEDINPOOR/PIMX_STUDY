@@ -244,8 +244,14 @@ async function loadInitialWorkspace(): Promise<{
   let storedLang: 'en' | 'fa' | null = null;
   if (typeof window !== 'undefined') {
     try {
-      storedTheme = window.localStorage.getItem('darsai-theme') as ThemePreference | null;
-      storedLang = window.localStorage.getItem('darsai-lang') as 'en' | 'fa' | null;
+      const rawTheme = window.localStorage.getItem('darsai-theme');
+      if (rawTheme === 'light' || rawTheme === 'dark' || rawTheme === 'system') {
+        storedTheme = rawTheme;
+      }
+      const rawLang = window.localStorage.getItem('darsai-lang');
+      if (rawLang === 'en' || rawLang === 'fa') {
+        storedLang = rawLang;
+      }
     } catch {
       // Ignore storage restrictions in private mode
     }

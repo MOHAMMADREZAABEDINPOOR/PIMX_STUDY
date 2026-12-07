@@ -50,7 +50,12 @@ function readStoredLang(): Language {
 function readStoredTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
   try {
-    return localStorage.getItem('darsai-theme') === 'light' ? 'light' : 'dark';
+    const stored = localStorage.getItem('darsai-theme');
+    if (stored === 'light') return 'light';
+    if (stored === 'system') {
+      return window.matchMedia?.('(prefers-color-scheme: light)')?.matches ? 'light' : 'dark';
+    }
+    return 'dark';
   } catch {
     return 'dark';
   }

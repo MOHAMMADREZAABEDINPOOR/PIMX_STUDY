@@ -319,9 +319,9 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     return () => { active = false; };
   }, [effectiveAccountId, hydrated, saveSettings]);
 
-  // Sync HTML theme, BiDi, and reduced-motion attributes
+  // Sync HTML theme, BiDi, and reduced-motion attributes (wait for hydration so defaults never clobber saved localStorage prefs)
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (!hydrated || typeof document === 'undefined') return;
     const html = document.documentElement;
     html.setAttribute('data-theme', resolvedTheme);
     html.setAttribute('data-palette', resolvedTheme === 'light' ? 'minimal-light' : 'modern-dark');
@@ -333,6 +333,8 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     try {
       localStorage.setItem('darsai-theme', settings.theme);
       localStorage.setItem('darsai-lang', settings.language);
+      localStorage.setItem('pimx-palette', resolvedTheme === 'light' ? 'minimal-light' : 'modern-dark');
+      window.dispatchEvent(new CustomEvent('darsai-site-prefs'));
     } catch {
       // Ignore storage error
     }
@@ -341,7 +343,7 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     } else {
       html.removeAttribute('data-reduced-motion');
     }
-  }, [resolvedTheme, settings.theme, settings.language, settings.reducedMotion, settings.customAccent]);
+  }, [hydrated, resolvedTheme, settings.theme, settings.language, settings.reducedMotion, settings.customAccent]);
 
   // Mobile visualViewport height sync for virtual keyboard ergonomics
   useEffect(() => {
@@ -371,6 +373,15 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     const next = { ...settingsRef.current, ...patch };
     settingsRef.current = next;
     setSettings(next);
+    if (typeof window !== 'undefined' && (patch.theme !== undefined || patch.language !== undefined)) {
+      try {
+        window.localStorage.setItem('darsai-theme', next.theme);
+        window.localStorage.setItem('darsai-lang', next.language);
+        window.dispatchEvent(new CustomEvent('darsai-site-prefs'));
+      } catch {
+        // Ignore storage error
+      }
+    }
     void saveSettings(next).catch(() => pushToast(next.language === 'fa' ? 'تنظیمات در مرورگر ذخیره نشد.' : 'Could not save settings in this browser.', 'danger'));
   }, [pushToast, saveSettings]);
 
