@@ -73,17 +73,19 @@ export function stripRepeatedGreeting(text: string, hasPriorAssistant: boolean):
   return text;
 }
 
-export function pickFallbackStudyReaction(userText: string, agent: 'discrete' | 'physics' | 'general1' | 'persian'): string {
+export function pickFallbackStudyReaction(userText: string, agent: 'discrete' | 'physics' | 'general1' | 'persian' | 'cs1' | 'english'): string {
   const text = userText.trim();
-  if (!text) return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '📖' : '🧮';
+  if (!text) return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '📖' : agent === 'cs1' ? '💻' : agent === 'english' ? '📚' : '🧮';
   if (/[\?؟]|چرا|چطور|چیست|کدام|توضیح/.test(text)) {
-    return agent === 'physics' ? '🔬' : agent === 'general1' ? '📘' : agent === 'persian' ? '📚' : '🤔';
+    return agent === 'physics' ? '🔬' : agent === 'general1' ? '📘' : agent === 'persian' ? '📚' : agent === 'cs1' ? '💻' : agent === 'english' ? '📖' : '🤔';
   }
   if (/امتحان|تمرین|نمونه|آزمون|کوئیز|quiz|exam/i.test(text)) return '🎯';
   if (/اثبات|برهان|ماتریس|گراف|رابطه|مجموعه|منطق/.test(text)) return '🧮';
   if (/انتگرال|مشتق|حد|پیوستگی|عدد مختلط|تابع|ریاضی عمومی/.test(text)) return '∫';
   if (/سرعت|شتاب|نیرو|بردار|انرژی|نمودار|حرکت|فیزیک/.test(text)) return '⚡';
+  if (/پایتون|python|cpu|alu|ram|gpu|کد|الگوریتم|فلوچارت|کامپیوتر|برنامه/i.test(text)) return '💻';
+  if (/unit|reading|grammar|vocab|ترجمه|انگلیسی|منابع|ترکیبی|پیش.?دانشگاهی/i.test(text)) return '📖';
   if (/آرایه|شعر|غزل|مثنوی|قصیده|حافظ|سعدی|فردوسی|مولوی|نظامی|بیت|قافیه|دستور|املا|نگارش|ادبیات|فارسی/.test(text)) return '📖';
   if (/درست|چک|بررسی|غلط|اشتباه|حل من/.test(text)) return '🧐';
-  return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '✍️' : '💡';
+  return agent === 'physics' ? '📐' : agent === 'general1' ? '∫' : agent === 'persian' ? '✍️' : agent === 'cs1' ? '💻' : agent === 'english' ? '✍️' : '💡';
 }

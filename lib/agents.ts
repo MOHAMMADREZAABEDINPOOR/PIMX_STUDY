@@ -1,6 +1,6 @@
 import type { Language } from './types';
 
-export const AGENT_IDS = ['discrete', 'physics', 'general1', 'persian'] as const;
+export const AGENT_IDS = ['discrete', 'physics', 'general1', 'persian', 'cs1', 'english'] as const;
 export type AgentId = typeof AGENT_IDS[number];
 export const DEFAULT_AGENT: AgentId = 'discrete';
 
@@ -84,6 +84,52 @@ export const AGENTS = {
         'Explain conceptual metaphor (source domain, target domain, mapping) from Chapter 5.',
         'Compare inflectional vs. derivational affixes and fossil morphemes from Chapter 20.',
         'Summarize the main Persian poetic styles (Khorasani, Iraqi, Indian) from Chapter 7.',
+      ],
+    },
+  },
+  cs1: {
+    name: { fa: 'مبانی کامپیوتر', en: 'CS & Programming' },
+    description: {
+      fa: 'سخت‌افزار، CPU/ALU، حافظه و گذرگاه‌ها، الگوریتم، پایتون و برنامه‌نویسی در عصر هوش مصنوعی مطابق کتاب دکتر فرهاد عابدینی.',
+      en: 'Computer fundamentals, CPU/ALU, memory & buses, algorithms, Python, and AI-assisted programming based on Dr. Farhad Abedini’s textbook.',
+    },
+    starters: {
+      fa: [
+        'چرخهٔ Fetch → Decode → Execute → Write Back و نقش رجیسترهای PC، IR، MAR و MDR را مطابق فصل ۲ توضیح بده.',
+        'تفاوت داده، اطلاعات و دانش و ۵ نسل کامپیوتر را بر اساس فصل ۱ کتاب دکتر عابدینی خلاصه کن.',
+        'تفاوت برنامه‌نویسی سنتی با یادگیری ماشین و تفاوت CPU و GPU در پردازش هوش مصنوعی چیست؟',
+        'کد پایتون مقایسهٔ دو عدد (AI Lab 1 فصل ۱) را بنویس و خط‌به‌خط توضیح بده.',
+        'سلسله‌مراتب حافظه (Register، Cache، RAM، SSD/HDD) و گذرگاه‌های داده، آدرس و کنترل را مقایسه کن.',
+        'از فصل‌های ۱ و ۲ مبانی کامپیوتر یک نمونه‌سؤال امتحانی تألیفی با پاسخ‌نامهٔ جدا بساز.',
+      ],
+      en: [
+        'Explain the Fetch–Decode–Execute cycle and the roles of PC, IR, MAR, and MDR from Chapter 2.',
+        'Compare traditional programming vs. machine learning and CPU vs. GPU for AI workloads.',
+        'Write and explain the Python two-number comparison code from Chapter 1 AI Lab 1.',
+        'Create an original exam quiz on Chapters 1–2 with a separate answer key.',
+      ],
+    },
+  },
+  english: {
+    name: { fa: 'زبان انگلیسی', en: 'General English' },
+    description: {
+      fa: 'آموزش و حل تمرین کتاب Real Reading 1 (Units 1–16 + پاسخ‌نامه) همراه با راهنمای منابع، بودجه‌بندی و تاریخ امتحانات دروس زبان ترکیبی.',
+      en: 'Real Reading 1 (Units 1–16 + Answer Key) reading comprehension, vocabulary & grammar plus official blended-course syllabus and exam guide.',
+    },
+    starters: {
+      fa: [
+        'منابع، فصل‌های امتحانی، بارم‌بندی و تاریخ امتحانات میان‌ترم و پایان‌ترم زبان پیش‌دانشگاهی و ترکیبی ۱ چیست؟',
+        'واژگان کلیدی و نکات گرامری Unit 1 (Airports & Signs) کتاب Real Reading 1 را خلاصه کن.',
+        'کدام فصل در زبان عمومی ترکیبی ۱ حذف شده و بودجه‌بندی آزمونک‌ها و میان‌ترم چگونه است؟',
+        'نکات گرامری Passive در Unit 10 (Medical Centre) و واژگان مهم آن را با مثال توضیح بده.',
+        'تفاوت Wrong و Doesn’t say در آزمون KET (Unit 14) و نکات خواندن سریع (Skimming & Scanning) را بگو.',
+        'از درس‌های Real Reading 1 یک آزمونک تألیفی (درک مطلب، واژگان و گرامر) با پاسخ‌نامهٔ جدا بساز.',
+      ],
+      en: [
+        'What are the official units, exam dates, and grading breakdown for Pre-University and Blended English 1?',
+        'Summarize key vocabulary and reading tips from Unit 1 (We’re here!) of Real Reading 1.',
+        'Explain Present Simple Passive and medical vocabulary from Unit 10 (I’d like to register).',
+        'Create an original A2 reading & vocabulary quiz based on Real Reading 1 with an answer key.',
       ],
     },
   },

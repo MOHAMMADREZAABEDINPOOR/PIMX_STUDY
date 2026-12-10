@@ -42,9 +42,9 @@ export function PdfExportDialog({ language }: { language: Language }) {
 
   if (!request) return null;
 
-  const isPersianCourse = request.agentId === 'persian';
+  const isTextCourse = request.agentId === 'persian' || request.agentId === 'english';
   const rows: Array<{ key: keyof PdfExportOptions; label: string; desc: string }> = [
-    ...(!isPersianCourse
+    ...(!isTextCourse
       ? [
           {
             key: 'includeFormulas' as const,
@@ -57,7 +57,7 @@ export function PdfExportDialog({ language }: { language: Language }) {
       : []),
     {
       key: 'includeAnswers',
-      label: isPersianCourse
+      label: isTextCourse
         ? (fa ? 'نمایش پاسخ و تحلیل' : 'Include answers & analysis')
         : (fa ? 'نمایش پاسخ و حل' : 'Include answers & solutions'),
       desc: fa
@@ -84,7 +84,7 @@ export function PdfExportDialog({ language }: { language: Language }) {
               {fa ? 'تنظیمات خروجی PDF' : 'PDF export options'}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              {isPersianCourse
+              {isTextCourse
                 ? (fa
                     ? 'نسخهٔ A4 با قلم فارسی خوانا آماده می‌شود. در پنجرهٔ چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.'
                     : 'An A4 printable copy with clean typography is prepared. Choose “Save as PDF” in the print dialog.')

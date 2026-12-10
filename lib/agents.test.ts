@@ -4,8 +4,8 @@ import { AGENT_IDS, isAgentId, parseClarification, extractClarification, streami
 
 const block = (data: unknown) => `\`\`\`darsai-question\n${JSON.stringify(data)}\n\`\`\``;
 
-test('the four study agents are accepted', () => {
-  assert.deepEqual(AGENT_IDS, ['discrete', 'physics', 'general1', 'persian']);
+test('all six study agents are accepted', () => {
+  assert.deepEqual(AGENT_IDS, ['discrete', 'physics', 'general1', 'persian', 'cs1', 'english']);
   for (const id of AGENT_IDS) assert.equal(isAgentId(id), true);
   for (const id of ['channel', '../physics', null, 'Physics']) assert.equal(isAgentId(id), false);
 });

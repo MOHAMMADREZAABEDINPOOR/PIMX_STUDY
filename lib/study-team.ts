@@ -28,6 +28,16 @@ const briefs: Record<AgentId, Record<StudyRole, string>> = {
     reviewer: 'Independently verify literary device names, poem/author attributions, grammar classifications, spelling rules, and chapter/page citations.',
     synthesis: 'Reconcile the analyses and present a clear, accurate Persian response matching Shekarestan-e Adab.',
   },
+  cs1: {
+    solver: 'Independently solve the computer fundamentals or Python programming problem following Dr. Farhad Abedini’s textbook and clean Python syntax.',
+    reviewer: 'Independently verify hardware definitions, register/bus details, Python logic, edge cases, and expected output.',
+    synthesis: 'Reconcile the analyses into one accurate, well-structured explanation or verified Python solution.',
+  },
+  english: {
+    solver: 'Independently answer the Real Reading 1 reading/vocabulary/grammar question or official blended-course syllabus/exam query.',
+    reviewer: 'Independently verify Real Reading 1 Answer Key alignment, grammar accuracy, translations, and official course dates/unit scopes (including Unit 9 deletion in ترکیبی ۱).',
+    synthesis: 'Reconcile the analyses into one clear, accurate bilingual or English response.',
+  },
 };
 
 export function resolveTeamRole(team: CourseTeam, role: StudyRole, selected: ResolvedRouteCandidate[], providers: ProviderConfig[]) {

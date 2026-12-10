@@ -393,7 +393,7 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     const match = (target?: {providerId?:string;modelId?:string}) => target?.providerId===providerId && target.modelId===oldId;
     const active = current.activeTarget;
     const teams = {...current.courseTeams};
-    for (const course of ['discrete', 'physics', 'general1', 'persian'] as const) {
+    for (const course of ['discrete', 'physics', 'general1', 'persian', 'cs1', 'english'] as const) {
       const team = teams[course]; if(!team) continue;
       const roles = {...team.roles};
       for (const role of ['solver','reviewer','synthesis'] as const) if(match(roles[role])) roles[role]={...roles[role],modelId:newId};
@@ -930,7 +930,7 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
 
       try {
         // The Mizani archive is retrieved per question; the other profiles are cached.
-        const retrievesPerTurn = agent === 'general1' || agent === 'persian';
+        const retrievesPerTurn = agent === 'general1' || agent === 'persian' || agent === 'cs1' || agent === 'english';
         let instructions = retrievesPerTurn ? undefined : profileCache.current[agent];
         // Forgetting memory invalidates earlier context for the model without erasing the transcript.
         const context = historyForApi.filter((row) => row === lastUser || row.createdAt > memory.cutoff);

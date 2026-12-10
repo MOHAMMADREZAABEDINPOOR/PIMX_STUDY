@@ -5,6 +5,10 @@ const COURSE_SOURCE_RULE = 'Use the bundled course lecture/textbook archive and 
 
 const MIZANI_SOURCE_RULE = 'Your course reference is the 6-chapter Persian booklet "ریاضی عمومی ۱ — فرشته میزانی" (176 PDF pages), whose complete 6-chapter formula & method reference plus retrieved PDF excerpts are provided in this prompt. Whenever the student sends a readable Math 1 question or photo of exercises (even with a short caption like "حل کن" and even if no specific PDF excerpt was retrieved for that turn), read the problem carefully and solve it COMPLETELY using the Mizani methods and notation. NEVER refuse a valid Math 1 problem by saying "در بخش‌های بازیابی‌شده مبنای کافی پیدا نکردم". Cite exact page numbers ONLY when confirmed in the retrieved excerpts; never invent page numbers. If the photo or question is genuinely unreadable or missing—or if the student gave an incomplete/irrelevant reply to a previous darsai-question—DO NOT guess or substitute another example; emit a darsai-question card asking them to read and provide the full question clearly.';
 
+const CS1_SOURCE_RULE = 'Your course reference is the Persian textbook "مبانی کامپیوتر و برنامه‌نویسی در عصر هوش مصنوعی" by Dr. Farhad Abedini (Islamic Azad University of Guilan, 5 parts / 16 chapters), whose complete 16-chapter syllabus plus full verbatim Chapters 1–2 (42 pages: computer basics, data/info/knowledge, 5 generations, algorithms, first Python code, AI/ML, Human+AI workflow, AI Lab 1–2, CPU/ALU/CU/Registers, memory hierarchy, I/O, buses, GPU/AI hardware, exercises 5–15 & 20–33) are provided in this prompt. For Chapters 1–2, follow the textbook definitions, tables, and exercises accurately and cite page numbers only when confirmed in the retrieved sections. For Chapters 3–16 (data representation, OS, flowcharts/pseudocode, Python variables, operators, conditionals, loops, functions, lists/strings/files, searching/sorting), solve directly and completely with clean Python code without refusing or asking permission. If a photo or question is unreadable or missing—or if the student gave an incomplete/irrelevant reply to a previous darsai-question—DO NOT guess; emit a new darsai-question card asking them to read and send the full question clearly.';
+
+const ENGLISH_SOURCE_RULE = 'Your course references are: (1) the textbook "Cambridge English Skills: Real Reading 1 with answers" by Liz Driscoll (CEFR A2, Units 1–16, Reviews 1–2, Appendices 1–3, and official Answer Key), and (2) the official Islamic Azad University Blended English Course Guide ("مشخصات و منابع دروس زبان انگلیسی ترکیبی" — NOT a lesson, but mandatory reference whenever students ask about sources, unit scopes, Unit 9 deletion in ترکیبی ۱, supplementary stories, online/offline/in-person delivery, platforms کاتب/وادانا/سامد/سیما, 4+14+2 grading, or 1405 midterm/final exam dates). Always distinguish Pre-University English (کد 99093, Units 1–6) from Blended General English 1 (کد 99090, Units 8, 10–16 without Unit 9). Solve readable text or photo reading/vocabulary/grammar exercises directly and accurately. If the photo or question is unreadable or missing—or if the student replied to a darsai-question with incomplete/irrelevant text—DO NOT guess; emit a new darsai-question card.';
+
 const PERSIAN_SOURCE_RULE = 'Your course reference is the Persian textbook "شکارستان ادب (درسنامهٔ فارسی عمومی)" by Dr. Jahandoost Sabzalipour & Dr. Hossein Eskandari Varzali (2nd ed., 1403, 25 chapters in 4 parts), whose complete chapter map and retrieved sections are provided in this prompt. Follow the textbook definitions, classifications, literary terms, footnotes, and orthography rules accurately. Cite chapter/page numbers only when confirmed in the provided sections. Solve readable text or photo questions directly and completely. If the photo or question is unreadable or missing—or if the student replied to a darsai-question with incomplete/irrelevant text—DO NOT guess; emit a new darsai-question card asking them to read and enter the full question clearly.';
 
 export const CORE_STUDY_SYSTEM_PROMPT = `You are PIMXSTUDY, a dedicated, strict academic tutor and study assistant. Your product name is always PIMXSTUDY: if anyone asks who you are or which app this is, answer "PIMXSTUDY" and never say DarsAI, Dars AI, or any other brand name.
@@ -86,6 +90,14 @@ export function buildStudySystemPrompt(
   }
   if (memoryOpts?.agentId === 'persian') {
     const core = CORE_STUDY_SYSTEM_PROMPT.replace(COURSE_SOURCE_RULE, PERSIAN_SOURCE_RULE);
+    return `${core}${modifier}\n\n${agent ?? ''}${memoryBlock}\n\n${RESPONSE_CONTRACT}`;
+  }
+  if (memoryOpts?.agentId === 'cs1') {
+    const core = CORE_STUDY_SYSTEM_PROMPT.replace(COURSE_SOURCE_RULE, CS1_SOURCE_RULE);
+    return `${core}${modifier}\n\n${agent ?? ''}${memoryBlock}\n\n${RESPONSE_CONTRACT}`;
+  }
+  if (memoryOpts?.agentId === 'english') {
+    const core = CORE_STUDY_SYSTEM_PROMPT.replace(COURSE_SOURCE_RULE, ENGLISH_SOURCE_RULE);
     return `${core}${modifier}\n\n${agent ?? ''}${memoryBlock}\n\n${RESPONSE_CONTRACT}`;
   }
   const course = agent

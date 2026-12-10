@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { CLARIFICATION_RULE, isAgentId } from '@/lib/agents';
 import { generalMathSourceContext } from '@/lib/agent-profiles/general1/profile';
 import { persianSourceContext } from '@/lib/agent-profiles/persian/profile';
+import { cs1SourceContext } from '@/lib/agent-profiles/cs1/profile';
+import { englishSourceContext } from '@/lib/agent-profiles/english/profile';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ agen
   const courseNames =
     agent === 'general1'
       ? ['instructions', 'general-math-methods', 'course-summary']
-      : agent === 'persian'
+      : agent === 'persian' || agent === 'cs1' || agent === 'english'
         ? ['instructions']
         : agent === 'discrete'
           ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02']
@@ -33,7 +35,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ agen
       ? generalMathSourceContext(query)
       : agent === 'persian'
         ? persianSourceContext(query)
-        : null;
+        : agent === 'cs1'
+          ? cs1SourceContext(query)
+          : agent === 'english'
+            ? englishSourceContext(query)
+            : null;
 
   const webRule = `# اجرای وب\n${CLARIFICATION_RULE}`;
   const allParts = sourceContext ? [...parts, sourceContext, webRule] : [...parts, webRule];

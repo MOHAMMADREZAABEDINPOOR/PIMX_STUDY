@@ -101,6 +101,8 @@ export const DEFAULT_AVATARS: Record<AgentId, AgentAvatarSelection> = {
   physics: { shapeId: 'diamond', colorId: 'emerald', flowId: 'orbit', tone: 'standard' },
   general1: { shapeId: 'atom', colorId: 'fuchsia', flowId: 'prism', tone: 'standard' },
   persian: { shapeId: 'owl', colorId: 'teal', flowId: 'folio', tone: 'standard' },
+  cs1: { shapeId: 'robot', colorId: 'jade', flowId: 'cog', tone: 'standard' },
+  english: { shapeId: 'sprout', colorId: 'coral', flowId: 'seed', tone: 'standard' },
 };
 
 const STORAGE_KEY = 'darsai-agent-avatars';
@@ -127,6 +129,8 @@ function parseAvatarStore(): Record<AgentId, AgentAvatarSelection> {
       physics: { ...DEFAULT_AVATARS.physics, ...(obj.physics ?? {}) },
       general1: { ...DEFAULT_AVATARS.general1, ...(obj.general1 ?? {}) },
       persian: { ...DEFAULT_AVATARS.persian, ...(obj.persian ?? {}) },
+      cs1: { ...DEFAULT_AVATARS.cs1, ...(obj.cs1 ?? {}) },
+      english: { ...DEFAULT_AVATARS.english, ...(obj.english ?? {}) },
     };
     return cachedParsed;
   } catch {
@@ -160,6 +164,8 @@ export function saveAvatarStyleMap(map: Partial<Record<AgentId, AgentAvatarSelec
     physics: { ...DEFAULT_AVATARS.physics, ...(map.physics ?? {}) },
     general1: { ...DEFAULT_AVATARS.general1, ...(map.general1 ?? {}) },
     persian: { ...DEFAULT_AVATARS.persian, ...(map.persian ?? {}) },
+    cs1: { ...DEFAULT_AVATARS.cs1, ...(map.cs1 ?? {}) },
+    english: { ...DEFAULT_AVATARS.english, ...(map.english ?? {}) },
   };
   const raw = JSON.stringify(merged);
   cachedRaw = raw;

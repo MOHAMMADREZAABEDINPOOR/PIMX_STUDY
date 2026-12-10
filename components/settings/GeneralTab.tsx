@@ -99,7 +99,7 @@ export function GeneralTab({ settings, onUpdateSettings, isAdmin = false, onPubl
             </h4>
           </div>
 
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
             {AGENT_IDS.map((aid) => {
               const active = studioAgent === aid;
               return (

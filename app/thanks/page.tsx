@@ -23,7 +23,7 @@ export default function ThanksPage() {
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
           عملیات شما در PIMXSTUDY با موفقیت انجام شد. می‌توانید همین حالا چت درسی را با ۴ دستیار
-          تخصصی (ریاضی عمومی ۱، ریاضی گسسته، فیزیک ۱ و فارسی عمومی) شروع کنید یا جزوهٔ شب امتحان بسازید.
+          تخصصی (ریاضی عمومی ۱، ریاضی گسسته، فیزیک ۱، فارسی عمومی، مبانی کامپیوتر و زبان انگلیسی) شروع کنید یا جزوهٔ شب امتحان بسازید.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
