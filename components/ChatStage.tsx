@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
-  Cpu,
   Pin,
   Check,
   Copy,
@@ -267,8 +266,8 @@ export function ChatStage({
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {fa
-                      ? 'هنوز کلید API یا مدل فعالی تنظیم نشده است. با یک کلیک کلید رایگان اضافه کن یا به Ollama محلی وصل شو:'
-                      : 'No active API key or model is enabled yet. Add a free API key or connect local Ollama in one click:'}
+                      ? 'هنوز کلید API یا مدل فعالی تنظیم نشده است. با یک کلیک کلید رایگان اضافه کن:'
+                      : 'No active API key or model is enabled yet. Add a free API key in one click:'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -278,14 +277,6 @@ export function ChatStage({
                     >
                       <KeyRound className="h-3.5 w-3.5" />
                       <span>{fa ? 'افزودن کلید API' : 'Add API Key'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onEditProviderKey('ollama')}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-                    >
-                      <Cpu className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>{fa ? 'اتصال Ollama محلی' : 'Connect Ollama'}</span>
                     </button>
                     <a
                       href="/api-sources"
