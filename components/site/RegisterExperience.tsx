@@ -250,15 +250,16 @@ export function RegisterExperience() {
             <label className="grid gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
               <span>{fa ? 'نام کاربری' : 'Username'}</span>
               <div className="relative">
-                <User className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
+                  dir="auto"
                   name="username"
                   type="text"
                   maxLength={40}
                   value={username}
                   onChange={(e) => { setUsername(e.target.value); if (error) setError(''); }}
                   placeholder={fa ? 'مثلاً: علی رضایی یا ali_math' : 'e.g. ali_math'}
-                  className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pe-4 ps-11 text-start text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 placeholder:text-[var(--text-muted)]"
+                  className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-11 pr-4 text-left text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 placeholder:text-[var(--text-muted)]"
                 />
               </div>
             </label>

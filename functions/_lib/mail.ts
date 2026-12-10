@@ -147,6 +147,19 @@ class SmtpClient {
     }
   }
 
+  detach(): void {
+    try {
+      this.reader.releaseLock();
+    } catch {
+      // ignore
+    }
+    try {
+      this.writer.releaseLock();
+    } catch {
+      // ignore
+    }
+  }
+
   async close(): Promise<void> {
     try {
       await this.writer.write(this.encoder.encode('QUIT\r\n'));
@@ -266,14 +279,25 @@ export async function sendAccountMailCF(
   ].join('\r\n');
 
   const run = async () => {
-    const socket = connect({ hostname: host, port }, { secureTransport: 'on' });
-    const smtp = new SmtpClient(socket);
+    const useImplicitTls = port === 465;
+    let socket = connect(
+      { hostname: host, port },
+      { secureTransport: useImplicitTls ? 'on' : 'starttls' },
+    );
+    let smtp = new SmtpClient(socket);
     try {
       const greeting = await smtp.readResponse();
       if (greeting.code !== 220) {
         throw new Error(`SMTP greeting failed (${greeting.code}): ${greeting.message}`);
       }
       await smtp.command(`EHLO ${ehloHost}`, 250);
+      if (!useImplicitTls) {
+        await smtp.command('STARTTLS', 220);
+        smtp.detach();
+        socket = socket.startTls();
+        smtp = new SmtpClient(socket);
+        await smtp.command(`EHLO ${ehloHost}`, 250);
+      }
       await smtp.command('AUTH LOGIN', 334);
       await smtp.command(toBase64Utf8(user), 334);
       await smtp.command(toBase64Utf8(pass), 235);
