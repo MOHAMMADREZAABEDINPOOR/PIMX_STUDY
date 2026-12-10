@@ -80,8 +80,8 @@ export function NetworkBanner({
           <span className="truncate font-medium">
             {showOffline
               ? fa
-                ? 'اتصال اینترنت قطع شده است؛ تاریخچه و حافظهٔ محلی همچنان در دسترس‌اند و با مدل محلی Ollama می‌توانی ادامه دهی.'
-                : 'You are offline. Saved history and local Ollama models remain available.'
+                ? 'اتصال اینترنت قطع شده است؛ تاریخچهٔ گفتگوها همچنان قابل مشاهده است. پس از برقراری مجدد اینترنت می‌توانی پیام ارسال کنی.'
+                : 'You are offline. Saved chat history remains readable; reconnect to send new messages.'
               : weakState === 'save-data'
                 ? fa
                   ? 'حالت صرفه‌جویی دیتا (Save-Data) روشن است؛ تصاویر با فشرده‌سازی ارسال می‌شوند.'

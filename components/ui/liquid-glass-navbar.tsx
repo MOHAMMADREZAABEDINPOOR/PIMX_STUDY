@@ -49,6 +49,32 @@ export interface LiquidNavbarProps {
   className?: string;
 }
 
+const NAV_DROP_STORAGE_KEY = 'pimx-nav-drop-rect';
+let persistedDropRect: { left: number; width: number } | null = null;
+
+function readPrevDropRect(): { left: number; width: number } | null {
+  if (persistedDropRect) return persistedDropRect;
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(NAV_DROP_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { left?: unknown; width?: unknown };
+    if (typeof parsed.left === 'number' && typeof parsed.width === 'number') {
+      persistedDropRect = { left: parsed.left, width: parsed.width };
+      return persistedDropRect;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+function writePrevDropRect(rect: { left: number; width: number }) {
+  persistedDropRect = rect;
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(NAV_DROP_STORAGE_KEY, JSON.stringify(rect));
+  } catch { /* ignore */ }
+}
+
 export function LiquidNavbar({
   items,
   tone = 'dark',
@@ -65,6 +91,7 @@ export function LiquidNavbar({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLAnchorElement | HTMLButtonElement | null>>([]);
+  const [initialDropRect] = useState<{ left: number; width: number } | null>(() => readPrevDropRect());
   const [dropRect, setDropRect] = useState<{ left: number; width: number } | null>(null);
   const [hoverRect, setHoverRect] = useState<{ left: number; width: number } | null>(null);
   const [rippleKey, setRippleKey] = useState(0);
@@ -76,10 +103,12 @@ export function LiquidNavbar({
       if (!container || !activeEl) return;
       const cBox = container.getBoundingClientRect();
       const aBox = activeEl.getBoundingClientRect();
-      setDropRect({
+      const next = {
         left: aBox.left - cBox.left,
         width: aBox.width,
-      });
+      };
+      setDropRect(next);
+      writePrevDropRect(next);
     };
     updateRect();
     window.addEventListener('resize', updateRect);
@@ -99,6 +128,7 @@ export function LiquidNavbar({
   };
 
   const handleSelect = (idx: number, item: LiquidNavbarItem) => {
+    if (dropRect) writePrevDropRect(dropRect);
     if (activeIndex === undefined) setInternalActive(idx);
     setRippleKey((k) => k + 1);
     onSelect?.(idx, item);
@@ -162,6 +192,7 @@ export function LiquidNavbar({
                 ? 'bg-gradient-to-b from-white/95 to-sky-100/90 shadow-[0_4px_14px_rgba(14,165,233,0.28)]'
                 : 'bg-gradient-to-b from-indigo-400/90 to-violet-500/85 shadow-[0_4px_18px_rgba(99,102,241,0.5)]',
             )}
+            initial={initialDropRect ? { left: initialDropRect.left, width: initialDropRect.width } : { left: dropRect.left, width: dropRect.width }}
             animate={{ left: dropRect.left, width: dropRect.width }}
             transition={{ type: 'spring', stiffness: 320, damping: 24, mass: 0.9 }}
           />
@@ -171,6 +202,7 @@ export function LiquidNavbar({
               'absolute top-2.5 bottom-2.5 rounded-full opacity-75',
               isLight ? 'bg-sky-200/90' : 'bg-indigo-400/75',
             )}
+            initial={initialDropRect ? { left: initialDropRect.left + 4, width: Math.max(20, initialDropRect.width - 8) } : { left: dropRect.left + 4, width: Math.max(20, dropRect.width - 8) }}
             animate={{ left: dropRect.left + 4, width: Math.max(20, dropRect.width - 8) }}
             transition={{ type: 'spring', stiffness: 210, damping: 20, mass: 1.25 }}
           />

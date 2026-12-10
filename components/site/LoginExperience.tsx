@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { AuthShell } from './AuthShell';
 import { useSitePrefs } from './SiteContext';
 import { accountPost, useAccount } from './AccountContext';
@@ -11,7 +12,8 @@ import GradientBlinds from '@/components/react-bits/GradientBlinds';
 
 export function LoginExperience() {
   const { fa, isDark, paletteConfig } = useSitePrefs();
-  const { account, refresh } = useAccount();
+  const { account, checking } = useAccount();
+  const [redirecting, setRedirecting] = useState(false);
 
   const [nextPath, setNextPath] = useState('/chat');
   const [email, setEmail] = useState('');
@@ -23,6 +25,13 @@ export function LoginExperience() {
   const [notice, setNotice] = useState('');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileReset, setTurnstileReset] = useState(0);
+
+  useEffect(() => {
+    if (!checking && account && !redirecting) {
+      setRedirecting(true);
+      window.location.replace(nextPath);
+    }
+  }, [account, checking, nextPath, redirecting]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -70,8 +79,8 @@ export function LoginExperience() {
       if (!res.ok) {
         throw new Error(data?.error || (fa ? 'ایمیل یا رمز عبور درست نیست.' : 'Invalid credentials.'));
       }
-      await refresh();
-      window.location.assign(nextPath);
+      setRedirecting(true);
+      window.location.replace(nextPath);
     } catch (err) {
       if (err instanceof TypeError) {
         setError(fa ? 'اتصال برقرار نشد. شبکه را بررسی کنید.' : 'Network error. Check connection.');
@@ -139,21 +148,12 @@ export function LoginExperience() {
         )}
       </AnimatePresence>
 
-      {account ? (
-        <div className="space-y-4 text-center">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-4 text-xs text-[var(--text-secondary)]">
-            <p className="font-bold text-[var(--text-primary)]">{account.username || account.email}</p>
-            <p dir="ltr" className="mt-1 text-[var(--text-muted)]">
-              {account.email}
-            </p>
-          </div>
-          <a href={nextPath} className="pimx-cta-primary w-full justify-center">
-            <span>{fa ? 'ادامه به چت هوشمند' : 'Continue to Chat'}</span>
-            {fa ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-          </a>
-          <a href="/chat?settings=personalize" className="pimx-cta-secondary w-full justify-center">
-            {fa ? 'شخصی‌سازی و حساب کاربری' : 'Personalize & Account'}
-          </a>
+      {account || redirecting ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
+          <p className="text-xs font-semibold text-[var(--text-secondary)]">
+            {fa ? 'در حال انتقال مستقیم به فضای مطالعه…' : 'Redirecting to your study workspace…'}
+          </p>
         </div>
       ) : (
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
@@ -179,12 +179,12 @@ export function LoginExperience() {
               <label htmlFor="login-password" className="font-semibold text-[var(--text-primary)]">
                 {fa ? 'رمز عبور' : 'Password'}
               </label>
-              <a
+              <Link
                 href="/forgot-password"
                 className="font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
               >
                 {fa ? 'رمز را فراموش کردید؟' : 'Forgot password?'}
-              </a>
+              </Link>
             </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />

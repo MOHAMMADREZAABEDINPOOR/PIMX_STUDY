@@ -182,27 +182,40 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
           <div className="flex min-w-0 items-center gap-3.5">
             <UserAvatarBadge avatarId={profile.avatarId} size="lg" />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h4 className="truncate text-base font-extrabold text-[var(--text-primary)]">
-                  {profile.displayName || account?.username || (fa ? 'کاربر PIMXSTUDY' : 'PIMXSTUDY Student')}
-                </h4>
-                {account && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
-                    <Sparkles className="h-3 w-3" />
-                    {account.role === 'admin'
-                      ? fa
-                        ? 'مدیر سیستم'
-                        : 'Admin'
-                      : account.plan === 'plus'
-                        ? fa
-                          ? 'پلاس'
-                          : 'Plus'
-                        : fa
-                          ? 'رایگان'
-                          : 'Free'}
-                  </span>
-                )}
-              </div>
+              {(() => {
+                const shownName = profile.displayName || account?.username || (fa ? 'کاربر PIMXSTUDY' : 'PIMXSTUDY Student');
+                const persianName = /[\u0600-\u06FF]/.test(shownName);
+                return (
+                  <div className={`flex flex-wrap items-center gap-2 ${persianName ? 'justify-start' : 'justify-start'}`}>
+                    <h4
+                      dir={persianName ? 'rtl' : 'ltr'}
+                      className={`truncate text-base text-[var(--text-primary)] ${
+                        persianName
+                          ? 'text-right font-extrabold'
+                          : 'rounded-lg bg-white/[0.04] px-2 py-0.5 text-left font-sans font-bold tracking-tight'
+                      }`}
+                    >
+                      {shownName}
+                    </h4>
+                    {account && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+                        <Sparkles className="h-3 w-3" />
+                        {account.role === 'admin'
+                          ? fa
+                            ? 'مدیر سیستم'
+                            : 'Admin'
+                          : account.plan === 'plus'
+                            ? fa
+                              ? 'پلاس'
+                              : 'Plus'
+                            : fa
+                              ? 'رایگان'
+                              : 'Free'}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
               <p dir="ltr" className="mt-1 truncate text-start font-mono text-xs text-[var(--text-secondary)]">
                 {checking
                   ? fa
@@ -232,21 +245,35 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
               {fa ? 'گزارش هفتگی زمان فعال و توکن‌های ثبت‌شده، به‌علاوهٔ تبریک اولین ۱۰۰ دقیقهٔ مطالعه. این پیام‌ها پیش‌فرض روشن‌اند و هر زمان خواستی می‌توانی خاموششان کنی.' : 'A weekly recap of active time and reported tokens, plus a note for your first 100 minutes. On by default; turn them off whenever you like.'}
             </p>
           </div>
-          <button
-            type="button"
-            disabled={busy || !activityEmailsLoaded}
-            aria-pressed={activityEmails}
-            onClick={() => void runAccountAction('activity-emails', { enabled: !activityEmails }).then((ok) => {
-              if (ok) {
-                setActivityEmails((value) => !value);
-                onToast(fa ? 'تنظیم ایمیل‌های فعالیتی ذخیره شد.' : 'Activity email preference saved.', 'success');
-              }
-            })}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold transition disabled:opacity-50 ${activityEmails ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
-          >
-            <span className={`h-2 w-2 rounded-full ${activityEmails ? 'bg-emerald-400' : 'bg-[var(--text-muted)]'}`} />
-            {activityEmails ? (fa ? 'روشن' : 'On') : (fa ? 'خاموش' : 'Off')}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={busy || !activityEmailsLoaded}
+              aria-pressed={activityEmails}
+              onClick={() => void runAccountAction('activity-emails', { enabled: !activityEmails }).then((ok) => {
+                if (ok) {
+                  setActivityEmails((value) => !value);
+                  onToast(fa ? 'تنظیم ایمیل‌های فعالیتی ذخیره شد.' : 'Activity email preference saved.', 'success');
+                }
+              })}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold transition disabled:opacity-50 ${activityEmails ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
+            >
+              <span className={`h-2 w-2 rounded-full ${activityEmails ? 'bg-emerald-400' : 'bg-[var(--text-muted)]'}`} />
+              {activityEmails ? (fa ? 'روشن' : 'On') : (fa ? 'خاموش' : 'Off')}
+            </button>
+            <button
+              type="button"
+              disabled={busy || !activityEmails}
+              onClick={() => void runAccountAction('test-activity-email', {}).then((ok) => {
+                if (ok) {
+                  onToast(fa ? 'ایمیل آزمایشی به جیمیل شما ارسال شد (پوشهٔ Spam را هم چک کنید).' : 'Test email sent to your inbox.', 'success');
+                }
+              })}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            >
+              {fa ? 'ارسال ایمیل تست' : 'Send test email'}
+            </button>
+          </div>
         </section>
       )}
 

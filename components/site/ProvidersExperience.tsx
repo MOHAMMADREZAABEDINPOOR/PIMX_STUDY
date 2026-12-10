@@ -90,12 +90,12 @@ const PROTOCOL_SPECS: Record<
     sampleBase: 'https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1',
   },
   ollama: {
-    titleFa: 'Ollama محلی (رایگان و آفلاین)',
-    titleEn: 'Local Ollama (Zero-Cloud)',
-    wire: 'POST /api/chat · GET /api/tags',
-    authFa: 'نیازی به کلید API نیست (127.0.0.1:11434)',
-    authEn: 'No API key required (127.0.0.1:11434)',
-    sampleBase: 'http://127.0.0.1:11434',
+    titleFa: 'Ollama Cloud (وب‌سایت ollama.com)',
+    titleEn: 'Ollama Cloud (ollama.com)',
+    wire: 'POST /v1/chat/completions · GET /v1/models',
+    authFa: 'هدر Authorization: Bearer <OLLAMA_API_KEY> از ollama.com',
+    authEn: 'Authorization: Bearer <OLLAMA_API_KEY> from ollama.com',
+    sampleBase: 'https://ollama.com/v1',
   },
 };
 

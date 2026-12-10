@@ -22,14 +22,16 @@ import Waves from '@/components/react-bits/Waves';
 
 export function RegisterExperience() {
   const { fa, isDark, paletteConfig } = useSitePrefs();
-  const { refresh } = useAccount();
+  const { account, checking, refresh } = useAccount();
 
   const [step, setStep] = useState<'details' | 'verify'>('details');
   const [nextPath, setNextPath] = useState('/chat');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   const [otp, setOtp] = useState('');
   const [slotStatus, setSlotStatus] = useState<CodeSlotsStatus>('idle');
@@ -37,6 +39,12 @@ export function RegisterExperience() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!checking && account && step === 'details') {
+      window.location.replace(nextPath);
+    }
+  }, [account, checking, nextPath, step]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -104,6 +112,14 @@ export function RegisterExperience() {
       setError(fa ? 'رمز عبور باید حداقل ۱۲ کاراکتر باشد.' : 'Password must be at least 12 characters.');
       return;
     }
+    if (!confirmPassword) {
+      setError(fa ? 'لطفاً تکرار رمز عبور را وارد کنید.' : 'Please confirm your password.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError(fa ? 'رمز عبور و تکرار آن یکسان نیستند.' : 'Passwords do not match.');
+      return;
+    }
     if (!turnstileToken) {
       setError(fa ? 'لطفاً تأییدیه امنیتی کلادفلر را کامل کنید.' : 'Please complete the Cloudflare security check.');
       return;
@@ -121,6 +137,7 @@ export function RegisterExperience() {
         email,
         username: username.trim(),
         password,
+        confirmPassword,
         code: codeToVerify,
         purpose: 'register',
       });
@@ -322,6 +339,44 @@ export function RegisterExperience() {
                 </div>
               )}
             </div>
+
+            <label className="grid gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <span>{fa ? 'تکرار رمز عبور' : 'Confirm password'}</span>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input
+                  dir="ltr"
+                  name="confirmPassword"
+                  type={showConfirmPass ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => { setConfirmPassword(e.target.value); if (error) setError(''); }}
+                  placeholder="••••••••••••"
+                  className={`h-11 w-full rounded-xl border bg-[var(--bg-canvas)] pl-11 pr-11 text-left text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] ${
+                    confirmPassword.length > 0 && confirmPassword !== password
+                      ? 'border-rose-500/60 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25'
+                      : confirmPassword.length > 0 && confirmPassword === password
+                        ? 'border-emerald-500/60 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25'
+                        : 'border-[var(--border-subtle)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25'
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPass((v) => !v)}
+                  aria-label={fa ? 'نمایش تکرار رمز' : 'Toggle confirm password'}
+                  className="absolute right-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {confirmPassword.length > 0 && (
+                <span className={`text-[11px] font-medium ${confirmPassword === password ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {confirmPassword === password
+                    ? fa ? 'رمز عبور و تکرار آن مطابقت دارند.' : 'Passwords match.'
+                    : fa ? 'تکرار رمز عبور با رمز اصلی یکسان نیست.' : 'Passwords do not match.'}
+                </span>
+              )}
+            </label>
 
             <TurnstileWidget
               action="send-code"

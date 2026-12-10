@@ -68,7 +68,6 @@ export function countEnabledKeys(provider: ProviderConfig): number {
 }
 
 export function isProviderConfigured(provider: ProviderConfig): boolean {
-  if (provider.protocol === 'ollama') return true;
   if (
     provider.baseUrl.includes('localhost') ||
     provider.baseUrl.includes('127.0.0.1')

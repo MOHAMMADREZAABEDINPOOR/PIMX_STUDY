@@ -89,6 +89,8 @@ export function Brand({ priority = false }: { priority?: boolean }) {
   );
 }
 
+const isFaName = (value: string) => /[\u0600-\u06FF]/.test(value);
+
 function AccountDropdownMenu({
   active,
   fa,
@@ -137,7 +139,12 @@ function AccountDropdownMenu({
         />
         {!compact && (
           <>
-            <span dir="ltr" className="max-w-[110px] truncate text-left">{displayName}</span>
+            <span
+              dir={isFaName(displayName) ? 'rtl' : 'ltr'}
+              className={`max-w-[115px] truncate ${isFaName(displayName) ? 'text-right font-bold' : 'text-left font-sans tracking-tight'}`}
+            >
+              {displayName}
+            </span>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70 transition-transform duration-200 group-data-[popup-open]:rotate-180" />
           </>
         )}
@@ -154,7 +161,12 @@ function AccountDropdownMenu({
           <UserAvatarBadge avatarId={avatarId} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1.5">
-              <p className="truncate text-xs font-extrabold text-[var(--text-primary)]">
+              <p
+                dir={isFaName(displayName) ? 'rtl' : 'ltr'}
+                className={`truncate text-xs text-[var(--text-primary)] ${
+                  isFaName(displayName) ? 'text-right font-extrabold' : 'text-left font-sans font-bold tracking-tight'
+                }`}
+              >
                 {displayName}
               </p>
               <span className="shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-bold text-[var(--accent)]">
@@ -336,7 +348,7 @@ function SiteShellInner({
               />
             ) : (
               <>
-                <a
+                <Link
                   href="/login"
                   aria-current={active === '/login' ? 'page' : undefined}
                   className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-bold whitespace-nowrap transition-all ${
@@ -346,8 +358,8 @@ function SiteShellInner({
                   }`}
                 >
                   {fa ? 'ورود' : 'Sign in'}
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/register"
                   aria-current={active === '/register' ? 'page' : undefined}
                   className={`inline-flex h-8 items-center rounded-full border px-3.5 text-xs font-bold whitespace-nowrap transition-all ${
@@ -357,7 +369,7 @@ function SiteShellInner({
                   }`}
                 >
                   {fa ? 'ثبت‌نام' : 'Sign up'}
-                </a>
+                </Link>
               </>
             )}
             <ChatLink />

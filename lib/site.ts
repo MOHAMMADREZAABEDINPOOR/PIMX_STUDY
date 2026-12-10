@@ -9,17 +9,23 @@ export const SITE_DESCRIPTION =
 
 export const SITE_KEYWORDS = [
   'PIMXSTUDY',
-  'هوش مصنوعی درسی',
+  'پیمیکس استادی',
+  'هوش مصنوعی درسی فارسی',
+  'هوش مصنوعی حل تمرین دانشگاهی',
+  'حل تمرین با عکس',
   'حل تمرین ریاضی عمومی ۱',
-  'جزوه ریاضی عمومی ۱ میزانی',
+  'جزوه ریاضی عمومی ۱ فرشته میزانی',
   'حل تمرین ریاضی گسسته',
   'حل تمرین فیزیک ۱ دانشگاه',
   'درسنامه فارسی عمومی شکارستان ادب',
-  'مبانی کامپیوتر و برنامه‌سازی پایتون',
+  'مبانی کامپیوتر و برنامه‌سازی پایتون دکتر فرهاد عابدینی',
   'آموزش و حل تمرین Real Reading 1 زبان انگلیسی',
+  'منابع و تاریخ امتحان زبان ترکیبی دانشگاه آزاد',
   'جزوه شب امتحان PDF',
+  'پکیج شب امتحان دانشجویی',
+  'نمونه سوال امتحانی با پاسخنامه',
   'دستیار مطالعه هوشمند فارسی',
-  'چت بات آموزشی دانشجویی',
+  'چت بات آموزشی دانشجویی رایگان',
 ];
 
 function configuredUrl(value: string | undefined, protocols: string[]) {
@@ -71,6 +77,8 @@ export function pageMeta(
     creator: 'PIMXSTUDY',
     publisher: 'PIMXSTUDY',
     category: 'education',
+    formatDetection: { email: false, address: false, telephone: false },
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
     alternates: { canonical: new URL(path, siteOrigin) },
     robots: {
       index,

@@ -311,12 +311,12 @@ export function InstallExperience() {
           <div className="py-5 sm:ps-8 sm:py-2">
             <HardDrive className="h-5 w-5 text-[var(--accent)]" />
             <h2 className="mt-3 text-base font-extrabold text-[var(--text-primary)]">
-              {fa ? 'کار با Ollama کاملاً بدون اینترنت' : '100% Offline with Local Ollama'}
+              {fa ? 'اتصال چندمدله و پایدار ابری' : 'Resilient Multi-Provider Cloud Routing'}
             </h2>
             <p className="mt-2 text-xs leading-[1.85] text-[var(--text-secondary)]">
               {fa
-                ? 'اگر مدل محلی Ollama روی کامپیوتر نصب داشته باشی، نسخهٔ نصبی حتی در حالت آفلاین کامل نیز پاسخ تولید می‌کند.'
-                : 'Pair the installed app with local Ollama on your machine for full offline solving without any cloud connection.'}
+                ? 'با اتصال به سرویس‌های ابری مثل Gemini، OpenAI، OpenRouter، Groq و Ollama Cloud، با چرخش هوشمند کلیدها مطالعهٔ بدون وقفه داشته باش.'
+                : 'Connect cloud providers like Gemini, OpenAI, OpenRouter, Groq, and Ollama Cloud with automatic key failover.'}
             </p>
           </div>
         </ScrollReveal>

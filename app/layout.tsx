@@ -85,8 +85,14 @@ const JSON_LD = JSON.stringify({
       '@id': `${siteOrigin}/#website`,
       url: siteOrigin,
       name: 'PIMXSTUDY',
+      alternateName: ['پیمیکس استادی', 'PIMX STUDY'],
       description: SITE_DESCRIPTION,
       inLanguage: ['fa-IR', 'en-US'],
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteOrigin}/guide?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@type': 'SoftwareApplication',
@@ -99,22 +105,80 @@ const JSON_LD = JSON.stringify({
       inLanguage: 'fa-IR',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
-        'حل گام‌به‌گام ریاضی عمومی ۱ (جزوهٔ میزانی)',
-        'دستیار تخصصی ریاضی گسسته و فیزیک ۱',
-        'درسنامه و تحلیل فارسی عمومی (شکارستان ادب)',
-        'مبانی کامپیوتر و برنامه‌سازی پایتون (دکتر فرهاد عابدینی)',
-        'زبان انگلیسی دانشگاهی (Real Reading 1 + راهنمای دروس ترکیبی)',
-        'پکیج فشردهٔ شب امتحان با خروجی PDF A4',
-        '۱۱ حالت مطالعه هوشمند و اتصال چندمدله BYOK',
+        'حل گام‌به‌گام ریاضی عمومی ۱ (جزوهٔ فرشته میزانی)',
+        'دستیار تخصصی ریاضی گسسته و فیزیک ۱ دانشگاه',
+        'درسنامه و تحلیل فارسی عمومی (کتاب شکارستان ادب)',
+        'مبانی کامپیوتر و برنامه‌سازی پایتون (کتاب دکتر فرهاد عابدینی)',
+        'زبان انگلیسی دانشگاهی (Real Reading 1 + راهنمای رسمی دروس ترکیبی)',
+        'پکیج فشردهٔ شب امتحان با سؤال‌های احتمالی، پاسخ‌نامه و خروجی PDF A4',
+        '۱۱ حالت مطالعه هوشمند، تحلیل عکس تمرین و اتصال چندمدله BYOK',
       ],
     },
     {
-      '@type': 'Organization',
+      '@type': 'EducationalOrganization',
       '@id': `${siteOrigin}/#org`,
       name: 'PIMXSTUDY',
+      alternateName: 'پیمیکس استادی',
       url: siteOrigin,
       logo: `${siteOrigin}/pwa-512x512.png`,
       email: contactEmail,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: contactEmail,
+        availableLanguage: ['Persian', 'English'],
+      },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${siteOrigin}/#courses`,
+      name: 'دستیارهای تخصصی ۶ درس دانشگاهی در PIMXSTUDY',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, item: { '@type': 'Course', name: 'ریاضی عمومی ۱ (جزوهٔ فرشته میزانی)', description: 'حل گام‌به‌گام اعداد مختلط، توابع خاص، مشتق، کاربرد مشتق و انتگرال با فرمول‌های LaTeX.', provider: { '@id': `${siteOrigin}/#org` } } },
+        { '@type': 'ListItem', position: 2, item: { '@type': 'Course', name: 'ریاضی گسسته دانشگاه', description: 'اعداد مختلط، منطق گزاره‌ها، مجموعه‌ها، رابطه، گراف و اثبات مطابق جزوهٔ کلاس.', provider: { '@id': `${siteOrigin}/#org` } } },
+        { '@type': 'ListItem', position: 3, item: { '@type': 'Course', name: 'فیزیک ۱ دانشگاه', description: 'حل تمرین‌های حرکت، بردار مکان، سرعت، شتاب، نیرو و انرژی با کنترل واحدها.', provider: { '@id': `${siteOrigin}/#org` } } },
+        { '@type': 'ListItem', position: 4, item: { '@type': 'Course', name: 'فارسی عمومی (شکارستان ادب)', description: 'بلاغت، عروض و قافیه، سبک‌شناسی، دستور، نگارش و معنی متون نظم و نثر کتاب شکارستان ادب.', provider: { '@id': `${siteOrigin}/#org` } } },
+        { '@type': 'ListItem', position: 5, item: { '@type': 'Course', name: 'مبانی کامپیوتر و برنامه‌سازی پایتون', description: 'سخت‌افزار، CPU/ALU، حافظه، گذرگاه‌ها، الگوریتم و پایتون مطابق کتاب دکتر فرهاد عابدینی.', provider: { '@id': `${siteOrigin}/#org` } } },
+        { '@type': 'ListItem', position: 6, item: { '@type': 'Course', name: 'زبان انگلیسی دانشگاهی (Real Reading 1)', description: 'درک مطلب، واژگان و گرامر Real Reading 1 به همراه منابع و بودجه‌بندی دروس ترکیبی.', provider: { '@id': `${siteOrigin}/#org` } } },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteOrigin}/#faq`,
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'PIMXSTUDY چه درس‌های دانشگاهی را پشتیبانی می‌کند؟',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'PIMXSTUDY دارای ۶ دستیار تخصصی آموزش‌دیده بر پایهٔ جزوه‌ها و کتاب‌های دانشگاهی است: ریاضی عمومی ۱ (میزانی)، ریاضی گسسته، فیزیک ۱، فارسی عمومی (شکارستان ادب)، مبانی کامپیوتر و برنامه‌سازی (دکتر فرهاد عابدینی) و زبان انگلیسی (Real Reading 1 + راهنمای دروس ترکیبی).',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'پکیج شب امتحان PIMXSTUDY چگونه کار می‌کند؟',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'حالت شب امتحان خلاصهٔ طلایی و دقیق درس، تله‌های امتحانی، چک‌لیست مرور سریع و مجموعه‌ای از سؤال‌های احتمالی امتحان متناسب با حجم درس به همراه پاسخ‌نامهٔ شماره‌گذاری‌شده در انتها تولید می‌کند که قابل ذخیره به‌صورت PDF A4 است.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'آیا می‌توانم از عکس جزوه یا تمرین برای حل سؤال استفاده کنم؟',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'بله؛ با اتصال مدل‌های دارای بینایی (Vision) مانند Gemini، GPT یا Claude، می‌توانید عکس تمرین‌ها و فرمول‌ها را ارسال کنید تا با دقت بالا خوانده و گام‌به‌گام حل شوند.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'آیا استفاده از PIMXSTUDY رایگان است و کلید API من امن می‌ماند؟',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'بله؛ PIMXSTUDY رایگان است و کلیدهای API شما به‌صورت محلی در مرورگر خودتان نگهداری می‌شوند و در سرور عمومی افشا نمی‌شوند.',
+          },
+        },
+      ],
     },
   ],
 });

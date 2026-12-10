@@ -476,9 +476,9 @@ const en: Translations = {
   manageStorage: 'Manage Storage',
   technicalDetails: 'Technical Details',
   copyError: 'Copy Error',
-  ollamaGuideTitle: 'Allow Browser Requests to Local Ollama',
+  ollamaGuideTitle: 'Connect to Ollama Cloud (ollama.com)',
   ollamaGuideBody:
-    'Start Ollama with OLLAMA_ORIGINS="*" (macOS/Linux: OLLAMA_ORIGINS="*" ollama serve) so your browser can reach http://localhost:11434 directly.',
+    'Create an API key at ollama.com/settings/keys and use https://ollama.com/v1 as the base URL.',
   settingsTitle: 'Settings',
   tabGeneral: 'General & Appearance',
   tabProviders: 'Providers & APIs',
@@ -924,9 +924,9 @@ const fa: Translations = {
   manageStorage: 'مدیریت حافظه محلی',
   technicalDetails: 'جزئیات فنی',
   copyError: 'کپی خطا',
-  ollamaGuideTitle: 'فعال‌سازی دسترسی مرورگر به Ollama لوکال',
+  ollamaGuideTitle: 'راهنمای اتصال به Ollama Cloud (ollama.com)',
   ollamaGuideBody:
-    'برای اتصال مستقیم مرورگر به http://localhost:11434، برنامه Ollama را با متغیر OLLAMA_ORIGINS="*" اجرا کنید.',
+    'کلید API خود را از بخش Settings → API Keys در وب‌سایت ollama.com دریافت کرده و با نشانی https://ollama.com/v1 وارد کنید.',
   settingsTitle: 'تنظیمات',
   tabGeneral: 'عمومی و ظاهر',
   tabProviders: 'ارائه‌دهندگان و کلیدها',

@@ -119,6 +119,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
     const current = session(req);
     if (!current) return authorizationError();
     if (action === 'me') return json({ user: publicUser(current.user) });
+  if (action === 'activity-emails') return json({ enabled: true, language: 'fa' });
     if (action === 'managed') return json({ providers: accountDb().prepare('SELECT id,name,endpoint,model FROM managed WHERE uid=? ORDER BY name').all(current.user.id) });
     if (action === 'admin' && current.user.role === 'admin') return json(adminData());
     return fail('دسترسی به این بخش مجاز نیست.', 403);
@@ -169,6 +170,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
 
     if (action === 'register' || action === 'reset') {
       if (!validPassword(password) || !/^\d{6}$/.test(code)) return fail('کد ۶ رقمی و رمز حداقل ۱۲ کاراکتری لازم است.', 400);
+      if (action === 'register' && typeof body.confirmPassword === 'string' && body.confirmPassword !== password) return fail('رمز عبور و تکرار آن یکسان نیستند.', 400);
       const rawUsername = body.username === undefined ? email.split('@')[0].slice(0, 40) : text(body, 'username', 40);
       if (action === 'register' && rawUsername.length < 2) return fail('نام کاربری حداقل ۲ کاراکتر باید باشد.', 400);
       const hash = await hashPassword(password);
@@ -225,6 +227,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     if (!current) return authorizationError();
     const { user, token } = current;
+    if (action === 'activity-emails') {
+      if (typeof body.enabled !== 'boolean') return fail('وضعیت ایمیل‌ها معتبر نیست.', 400);
+      return json({ ok: true, enabled: body.enabled, language: lang });
+    }
+    if (action === 'test-activity-email') {
+      if (!rate(`mail:test:${user.id}`, 3, 900_000)) return limited();
+      if (!accountMail().configured) {
+        return fail('تنظیمات SMTP (DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD) روی سرور ثبت نشده است.', 503);
+      }
+      const details = parseDeviceDetails(req.headers.get('user-agent') ?? '');
+      const sent = await notify(user.email, 'login', `${details.label} · Test Notification · ${new Date().toISOString()}`, {
+        language: lang,
+        username: user.username,
+        siteUrl,
+      });
+      if (!sent) return fail('ارسال ایمیل آزمایشی با خطا مواجه شد. تنظیمات App Password جیمیل را بررسی کنید.', 502);
+      return json({ ok: true, noticeSent: true });
+    }
     if (action === 'heartbeat') {
       const details = parseDeviceDetails(req.headers.get('user-agent') ?? '');
       heartbeat(token, user.id, {

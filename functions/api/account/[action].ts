@@ -155,10 +155,15 @@ async function notify(
   details?: string,
   options?: AccountMailOptions,
 ): Promise<boolean> {
+  if (!isSmtpConfigured(env)) {
+    console.warn(`[PIMXSTUDY mail] SMTP not configured; skipped ${kind} mail`);
+    return false;
+  }
   try {
     await sendAccountMailCF(env, email, kind, details, options);
     return true;
-  } catch {
+  } catch (err) {
+    console.error(`[PIMXSTUDY mail] Failed to send ${kind} mail:`, err instanceof Error ? err.message : err);
     return false;
   }
 }
@@ -262,6 +267,9 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
     if (action === 'register' || action === 'reset') {
       if (!validPassword(password) || !/^\d{6}$/.test(code)) {
         return fail('کد ۶ رقمی و رمز حداقل ۱۲ کاراکتری لازم است.', 400);
+      }
+      if (action === 'register' && typeof body.confirmPassword === 'string' && body.confirmPassword !== password) {
+        return fail('رمز عبور و تکرار آن یکسان نیستند.', 400);
       }
       const rawUsername =
         body.username === undefined
@@ -379,12 +387,16 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
         .bind(details.deviceType, details.os, details.browser, user.id)
         .run();
 
+      const pref = await env.DB.prepare('SELECT enabled,language FROM activity_email_preferences WHERE uid=?')
+        .bind(user.id).first<{ enabled: number; language: 'fa' | 'en' }>().catch(() => null);
       const alertDetail = `${device} · ${region.toUpperCase()} · ${new Date().toISOString()}`;
-      const noticeSent = await notify(env, user.email, 'login', alertDetail, {
-        language: lang,
-        siteUrl,
-        username: user.username,
-      });
+      const noticeSent = !pref || pref.enabled
+        ? await notify(env, user.email, 'login', alertDetail, {
+            language: pref?.language || lang,
+            siteUrl,
+            username: user.username,
+          })
+        : false;
 
       return jsonResponse({ ok: true, user: publicUser(user), noticeSent }, 200, [
         serializeCookie(request, env, SESSION_COOKIE, signedIn.token, (30 * idleMs) / 1000),
@@ -419,6 +431,21 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
         ON CONFLICT(uid) DO UPDATE SET enabled=excluded.enabled,language=excluded.language,updated_at=excluded.updated_at`)
         .bind(user.id, Number(body.enabled), preferenceLanguage, Date.now()).run();
       return jsonResponse({ ok: true, enabled: body.enabled, language: preferenceLanguage });
+    }
+
+    if (action === 'test-activity-email') {
+      if (!(await rate(env, `mail:test:${user.id}`, 3, 900_000))) return limited();
+      if (!isSmtpConfigured(env)) {
+        return fail('تنظیمات SMTP (DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD) روی سرور ثبت نشده است.', 503);
+      }
+      const details = parseDeviceDetails(request.headers.get('user-agent') ?? '');
+      const sent = await notify(env, user.email, 'login', `${details.label} · Test Notification · ${new Date().toISOString()}`, {
+        language: lang,
+        siteUrl,
+        username: user.username,
+      });
+      if (!sent) return fail('ارسال ایمیل آزمایشی با خطا مواجه شد. تنظیمات App Password جیمیل را بررسی کنید.', 502);
+      return jsonResponse({ ok: true, noticeSent: true });
     }
 
     if (action === 'heartbeat') {

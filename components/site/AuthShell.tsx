@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { Atom, Cpu, ShieldCheck, Sparkles } from 'lucide-react';
 import { SiteFrame } from '@/components/SiteFrame';
@@ -58,8 +59,8 @@ export function AuthShell({
             Icon: Sparkles,
             titleFa: 'شروع کاملاً رایگان',
             titleEn: 'Free Starter Plan',
-            subFa: 'دسترسی فوری به ۲ دستیار درسی',
-            subEn: 'Instant access to 2 study tutors',
+            subFa: 'دسترسی فوری به ۶ دستیار درسی',
+            subEn: 'Instant access to 6 study tutors',
             pos: 'lg:start-4 xl:start-10 lg:top-8',
             delay: 0.1,
           },
@@ -112,10 +113,10 @@ export function AuthShell({
           },
           {
             Icon: Atom,
-            titleFa: '۲ دستیار تخصصی',
-            titleEn: '2 Study Tutors',
-            subFa: 'ریاضی گسسته و فیزیک ۱',
-            subEn: 'Discrete Math & Physics 1',
+            titleFa: '۶ دستیار تخصصی',
+            titleEn: '6 Study Tutors',
+            subFa: 'ریاضی، فیزیک، فارسی، کامپیوتر و زبان',
+            subEn: 'Math, Physics, Persian, CS & English',
             pos: 'lg:end-4 xl:end-10 lg:top-16',
             delay: 0.15,
           },

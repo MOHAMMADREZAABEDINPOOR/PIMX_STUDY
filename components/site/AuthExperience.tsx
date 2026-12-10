@@ -340,9 +340,22 @@ export function AuthExperience() {
                       <div className="flex items-center gap-3.5">
                         <UserAvatarBadge avatarId={avatarProfile.avatarId} size="md" />
                         <div>
-                          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                            {avatarProfile.displayName || account.username || (fa ? 'کاربر PIMXSTUDY' : 'PIMXSTUDY User')}
-                          </h2>
+                          {(() => {
+                            const shownName = avatarProfile.displayName || account.username || (fa ? 'کاربر PIMXSTUDY' : 'PIMXSTUDY User');
+                            const persianName = /[\u0600-\u06FF]/.test(shownName);
+                            return (
+                              <h2
+                                dir={persianName ? 'rtl' : 'ltr'}
+                                className={`text-lg text-[var(--text-primary)] ${
+                                  persianName
+                                    ? 'text-right font-extrabold'
+                                    : 'text-left font-sans font-bold tracking-tight'
+                                }`}
+                              >
+                                {shownName}
+                              </h2>
+                            );
+                          })()}
                           <p dir="ltr" className="text-xs text-[var(--text-secondary)]">
                             {account.email}
                           </p>

@@ -152,7 +152,7 @@ export function ChatStage({
       providers.some(
         (p) =>
           p.models.some((m) => m.enabled) &&
-          (p.managedId || p.protocol === 'ollama' || p.apiKeys.some((k) => k.enabled && k.value.trim()) || Boolean(p.apiKey?.trim()))
+          (p.managedId || p.apiKeys.some((k) => k.enabled && k.value.trim()) || Boolean(p.apiKey?.trim()))
       ),
     [providers]
   );
