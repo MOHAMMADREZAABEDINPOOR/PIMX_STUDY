@@ -17,6 +17,6 @@
     "TURNSTILE_HOSTNAMES": "pimxstudy.pages.dev",
     "NEXT_PUBLIC_TURNSTILE_SITEKEY": "0x4AAAAAAGfyukcenC7G7l9K",
     "DARSAI_ADMIN_EMAIL": "mohammadrezaabedinpoor6@gmail.com",
-    "PROXY_ALLOWED_HOSTS": "generativelanguage.googleapis.com,api.anthropic.com,api.openai.com,openrouter.ai,api.groq.com,api.deepseek.com,api.mistral.ai,integrate.api.nvidia.com,api.together.xyz,api.x.ai,dashscope-intl.aliyuncs.com,open.bigmodel.cn,api.cloudflare.com"
+    "PROXY_ALLOWED_HOSTS": "generativelanguage.googleapis.com,api.anthropic.com,api.openai.com,openrouter.ai,api.groq.com,api.deepseek.com,api.mistral.ai,integrate.api.nvidia.com,api.together.xyz,api.x.ai,dashscope-intl.aliyuncs.com,open.bigmodel.cn,api.cloudflare.com,ollama.com"
   }
 }

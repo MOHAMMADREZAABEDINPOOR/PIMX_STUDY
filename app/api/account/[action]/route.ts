@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { accountDb, addUsage, consumeCode, findUser, hashPassword, heartbeat, idleMs, issueCode, matchesPassword, publicUser, randomToken, rate, readAppConfig, readSession, seal, startSession, transaction, validPassword, writeAppConfig } from '@/lib/account-store';
-import { accountMail, sendAccountMail, type AccountMailKind, type AccountMailOptions, type MailLanguage } from '@/lib/account-mail';
+import { getAccountMailProvider, isAccountMailConfigured, sendAccountMail, type AccountMailKind, type AccountMailOptions, type MailLanguage } from '@/lib/account-mail';
 import { isSameSiteJson } from '@/lib/request-guard';
 import { ByteLimitError, readLimitedText } from '@/lib/http-limits';
 import { proxyTarget } from '@/lib/server-proxy';
@@ -98,6 +98,7 @@ function adminData() {
     })),
     providers: db.prepare('SELECT id,uid,name,endpoint,model FROM managed ORDER BY name').all(),
     directory: db.prepare('SELECT * FROM directory ORDER BY name').all(),
+    mailStatus: { configured: isAccountMailConfigured(), provider: getAccountMailProvider() },
   };
 }
 
@@ -155,7 +156,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
 
     if (action === 'send-code') {
       const purpose = body.purpose === 'reset' ? 'reset' : 'register';
-      accountMail();
+      if (!isAccountMailConfigured()) return fail('ارسال ایمیل پیکربندی نشده است.', 503);
       const user = findUser(email);
       // Keep the response identical for existing and unknown accounts.
       if ((purpose === 'register' && !user && email !== process.env.DARSAI_ADMIN_EMAIL?.toLowerCase()) || (purpose === 'reset' && user && !user.blocked)) {
@@ -170,7 +171,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
 
     if (action === 'register' || action === 'reset') {
       if (!validPassword(password) || !/^\d{6}$/.test(code)) return fail('کد ۶ رقمی و رمز حداقل ۱۲ کاراکتری لازم است.', 400);
-      if (action === 'register' && typeof body.confirmPassword === 'string' && body.confirmPassword !== password) return fail('رمز عبور و تکرار آن یکسان نیستند.', 400);
+      if (typeof body.confirmPassword === 'string' && body.confirmPassword !== password) return fail('رمز عبور و تکرار آن یکسان نیستند.', 400);
       const rawUsername = body.username === undefined ? email.split('@')[0].slice(0, 40) : text(body, 'username', 40);
       if (action === 'register' && rawUsername.length < 2) return fail('نام کاربری حداقل ۲ کاراکتر باید باشد.', 400);
       const hash = await hashPassword(password);
@@ -187,10 +188,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         return true;
       });
       if (!changed) return fail('کد درست نیست، منقضی شده یا قبلاً مصرف شده است.', 400);
+      const updatedUser = action === 'reset' ? findUser(email) : null;
       return json({
         ok: true,
         noticeSent: action === 'reset'
-          ? await notify(email, 'password', undefined, { language: lang, siteUrl })
+          ? await notify(email, 'password', undefined, { language: lang, username: updatedUser?.username || rawUsername, siteUrl })
           : await notify(email, 'welcome', undefined, { language: lang, username: rawUsername, siteUrl }),
       });
     }
@@ -233,8 +235,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     if (action === 'test-activity-email') {
       if (!rate(`mail:test:${user.id}`, 3, 900_000)) return limited();
-      if (!accountMail().configured) {
-        return fail('تنظیمات SMTP (DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD) روی سرور ثبت نشده است.', 503);
+      if (!isAccountMailConfigured()) {
+        return fail('ارسال ایمیل پیکربندی نشده است. متغیرهای DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD (یا RESEND_API_KEY) را روی سرور تنظیم کنید.', 503);
       }
       const details = parseDeviceDetails(req.headers.get('user-agent') ?? '');
       const sent = await notify(user.email, 'login', `${details.label} · Test Notification · ${new Date().toISOString()}`, {
@@ -280,6 +282,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
       const oldPassword = string(body.currentPassword);
       if (!rate(`password:${user.id}`, 5, 900_000)) return limited();
       if (!validPassword(password)) return fail('رمز تازه باید دست‌کم ۱۲ کاراکتر باشد.', 400);
+      if (typeof body.confirmPassword === 'string' && body.confirmPassword !== password) return fail('رمز عبور جدید و تکرار آن یکسان نیستند.', 400);
       if (!await matchesPassword(oldPassword, user.password)) return fail('رمز فعلی درست نیست.', 403);
       const replacement = await hashPassword(password);
       const changed = transaction(() => {
@@ -288,7 +291,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         db.prepare('DELETE FROM codes WHERE email=?').run(user.email);
         return true;
       });
-      return changed ? json({ ok: true, noticeSent: await notify(user.email, 'password', undefined, { language: lang, siteUrl }) }) : authorizationError();
+      return changed ? json({ ok: true, noticeSent: await notify(user.email, 'password', undefined, { language: lang, username: user.username, siteUrl }) }) : authorizationError();
     }
 
     if (action !== 'admin' || user.role !== 'admin') return fail('دسترسی مجاز نیست.', 403);

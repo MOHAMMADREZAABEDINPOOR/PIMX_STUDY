@@ -68,7 +68,7 @@ export function RegisterExperience() {
     setError('');
     setNotice('');
     try {
-      const res = await accountPost('send-code', { email, purpose: 'register', turnstileToken });
+      const res = await accountPost('send-code', { email: email.trim(), purpose: 'register', language: fa ? 'fa' : 'en', turnstileToken });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         throw new Error(data?.error || (fa ? 'ارسال کد انجام نشد.' : 'Failed to send code.'));
@@ -77,6 +77,8 @@ export function RegisterExperience() {
       setSlotStatus('idle');
       setOtp('');
       setCooldown(60);
+      setTurnstileToken(null);
+      setTurnstileReset((k) => k + 1);
       setNotice(
         fa
           ? `کد تأیید ۶ رقمی به ${email} ارسال شد. پوشهٔ Spam را هم بررسی کنید.`
@@ -134,12 +136,13 @@ export function RegisterExperience() {
     setNotice('');
     try {
       const res = await accountPost('register', {
-        email,
+        email: email.trim(),
         username: username.trim(),
         password,
         confirmPassword,
         code: codeToVerify,
         purpose: 'register',
+        language: fa ? 'fa' : 'en',
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
@@ -462,6 +465,16 @@ export function RegisterExperience() {
                   : 'Verify & Create Account'}
             </button>
 
+            {cooldown === 0 && (
+              <div className="w-full">
+                <TurnstileWidget
+                  action="send-code"
+                  onToken={setTurnstileToken}
+                  resetKey={turnstileReset}
+                />
+              </div>
+            )}
+
             <div className="flex w-full items-center justify-between text-xs">
               <button
                 type="button"
@@ -469,6 +482,8 @@ export function RegisterExperience() {
                   setStep('details');
                   setError('');
                   setNotice('');
+                  setTurnstileToken(null);
+                  setTurnstileReset((k) => k + 1);
                 }}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
@@ -478,7 +493,7 @@ export function RegisterExperience() {
 
               <button
                 type="button"
-                disabled={busy || cooldown > 0}
+                disabled={busy || cooldown > 0 || !turnstileToken}
                 onClick={() => void sendOtp()}
                 className="inline-flex items-center gap-1 font-bold text-[var(--accent)] disabled:opacity-50"
               >

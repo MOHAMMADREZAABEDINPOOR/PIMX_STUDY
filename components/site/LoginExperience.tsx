@@ -74,7 +74,7 @@ export function LoginExperience() {
     setError('');
     setNotice('');
     try {
-      const res = await accountPost('login', { email: cleanEmail, password, remember, turnstileToken });
+      const res = await accountPost('login', { email: cleanEmail, password, remember, language: fa ? 'fa' : 'en', turnstileToken });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         throw new Error(data?.error || (fa ? 'ایمیل یا رمز عبور درست نیست.' : 'Invalid credentials.'));

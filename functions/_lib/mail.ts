@@ -10,6 +10,14 @@ import {
 import type { Env } from './cf';
 
 export type { AccountMailKind, AccountMailOptions, MailLanguage };
+export type MailProvider = 'smtp' | 'resend' | 'none';
+
+function firstNonEmpty(...values: Array<string | undefined>): string {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+}
 
 function toBase64Utf8(input: string): string {
   return Buffer.from(input, 'utf8').toString('base64');
@@ -32,10 +40,59 @@ function sanitizeHeaderValue(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
+export function dotStuffSmtpPayload(payload: string): string {
+  return payload.replace(/(^|\r\n)\./g, '$1..');
+}
+
+export function resolveSmtpConfig(env: Env): {
+  user: string;
+  pass: string;
+  host: string;
+  port: number;
+} {
+  const user = firstNonEmpty(
+    env.DARSAI_SMTP_USER,
+    env.SMTP_USER,
+    env.GMAIL_USER,
+    env.MAIL_USER,
+  );
+  const rawPass = firstNonEmpty(
+    env.DARSAI_SMTP_APP_PASSWORD,
+    env.SMTP_APP_PASSWORD,
+    env.SMTP_PASS,
+    env.SMTP_PASSWORD,
+    env.GMAIL_APP_PASSWORD,
+    env.MAIL_PASS,
+  );
+  const pass = rawPass.replace(/\s+/g, '');
+  const host = firstNonEmpty(env.DARSAI_SMTP_HOST, env.SMTP_HOST) || 'smtp.gmail.com';
+  const port = Number(firstNonEmpty(env.DARSAI_SMTP_PORT, env.SMTP_PORT) || 465);
+  return { user, pass, host, port: Number.isFinite(port) && port > 0 ? port : 465 };
+}
+
+export function resolveResendConfig(env: Env): { apiKey: string; fromEmail: string } {
+  const apiKey = firstNonEmpty(env.RESEND_API_KEY);
+  const fromEmail =
+    firstNonEmpty(
+      env.RESEND_FROM,
+      env.DARSAI_SMTP_FROM_EMAIL,
+      env.DARSAI_SMTP_USER,
+      env.SMTP_USER,
+      env.GMAIL_USER,
+    ) || 'onboarding@resend.dev';
+  return { apiKey, fromEmail };
+}
+
+export function getMailProvider(env: Env): MailProvider {
+  const smtp = resolveSmtpConfig(env);
+  if (smtp.user && smtp.pass) return 'smtp';
+  const resend = resolveResendConfig(env);
+  if (resend.apiKey) return 'resend';
+  return 'none';
+}
+
 export function isSmtpConfigured(env: Env): boolean {
-  const user = (env.DARSAI_SMTP_USER || '').trim();
-  const pass = (env.DARSAI_SMTP_APP_PASSWORD || '').replace(/\s+/g, '');
-  return Boolean(user && pass);
+  return getMailProvider(env) !== 'none';
 }
 
 class SmtpClient {
@@ -82,7 +139,8 @@ class SmtpClient {
   }
 
   async sendData(payload: string): Promise<void> {
-    await this.writer.write(this.encoder.encode(`${payload}\r\n.\r\n`));
+    const stuffed = dotStuffSmtpPayload(payload);
+    await this.writer.write(this.encoder.encode(`${stuffed}\r\n.\r\n`));
     const res = await this.readResponse();
     if (res.code !== 250) {
       throw new Error(`SMTP DATA rejected (${res.code}): ${res.message}`);
@@ -105,6 +163,39 @@ class SmtpClient {
   }
 }
 
+async function sendViaResend(
+  apiKey: string,
+  fromName: string,
+  fromEmail: string,
+  to: string,
+  replyTo: string,
+  subject: string,
+  text: string,
+  html: string,
+): Promise<void> {
+  const from = fromEmail.includes('<') ? fromEmail : `${fromName} <${fromEmail}>`;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    signal: AbortSignal.timeout(15_000),
+    body: JSON.stringify({
+      from,
+      to: [to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
+      text,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Resend API error (${res.status}): ${errText.slice(0, 240)}`);
+  }
+}
+
 export async function sendAccountMailCF(
   env: Env,
   to: string,
@@ -112,12 +203,9 @@ export async function sendAccountMailCF(
   details?: string,
   options?: AccountMailOptions,
 ): Promise<void> {
-  const user = (env.DARSAI_SMTP_USER || '').trim();
-  const pass = (env.DARSAI_SMTP_APP_PASSWORD || '').replace(/\s+/g, '');
-  if (!user || !pass) throw new Error('SMTP is not configured');
+  const provider = getMailProvider(env);
+  if (provider === 'none') throw new Error('SMTP is not configured');
 
-  const host = (env.DARSAI_SMTP_HOST || 'smtp.gmail.com').trim();
-  const port = Number(env.DARSAI_SMTP_PORT || 465);
   const lang: MailLanguage = options?.language === 'en' ? 'en' : 'fa';
   const siteUrl = normalizeSiteUrl(options?.siteUrl, env.SITE_URL);
   const fromName = sanitizeHeaderValue(env.DARSAI_SMTP_FROM_NAME || 'PIMXSTUDY');
@@ -133,10 +221,24 @@ export async function sendAccountMailCF(
     summary: options?.summary,
   });
 
+  if (provider === 'resend') {
+    const { apiKey, fromEmail } = resolveResendConfig(env);
+    await sendViaResend(apiKey, fromName, sanitizeHeaderValue(fromEmail), cleanTo, replyTo, subject, text, html);
+    return;
+  }
+
+  const { user, pass, host, port } = resolveSmtpConfig(env);
+  let ehloHost = 'pimxstudy.pages.dev';
+  try {
+    ehloHost = new URL(siteUrl).hostname || ehloHost;
+  } catch {
+    // keep default
+  }
+
   const boundary = `pimx-${crypto.randomUUID().replaceAll('-', '')}`;
   const messageHeaders = [
     `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@${siteUrl.replace(/^https?:\/\//, '')}>`,
+    `Message-ID: <${crypto.randomUUID()}@${ehloHost}>`,
     `From: ${encodeMimeHeader(fromName)} <${user}>`,
     `To: <${cleanTo}>`,
     ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
@@ -171,7 +273,7 @@ export async function sendAccountMailCF(
       if (greeting.code !== 220) {
         throw new Error(`SMTP greeting failed (${greeting.code}): ${greeting.message}`);
       }
-      await smtp.command('EHLO pimxstudy.pages.dev', 250);
+      await smtp.command(`EHLO ${ehloHost}`, 250);
       await smtp.command('AUTH LOGIN', 334);
       await smtp.command(toBase64Utf8(user), 334);
       await smtp.command(toBase64Utf8(pass), 235);

@@ -1,5 +1,6 @@
 import type { Env, PagesFunction } from '../../_lib/cf';
 import {
+  getMailProvider,
   isSmtpConfigured,
   sendAccountMailCF,
   type AccountMailKind,
@@ -194,7 +195,10 @@ export const onRequestGet: PagesFunction = async ({ request, env, params }) => {
       return jsonResponse({ providers: res.results });
     }
     if (action === 'admin' && current.user.role === 'admin') {
-      return jsonResponse(await adminData(env));
+      return jsonResponse({
+        ...(await adminData(env)),
+        mailStatus: { configured: isSmtpConfigured(env), provider: getMailProvider(env) },
+      });
     }
     return fail('دسترسی به این بخش مجاز نیست.', 403);
   } catch {
@@ -214,7 +218,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
 
     const email = normalizeEmail(stringVal(body.email));
     const password = stringVal(body.password);
-    const code = stringVal(body.code).trim();
+    const code = stringVal(body.code).replace(/[۰-۹٠-٩]/g, (c) => String(c.charCodeAt(0) & 15)).trim();
     const ip = clientIp(request);
     const lang: 'fa' | 'en' = body.language === 'en' ? 'en' : 'fa';
     const siteUrl = env.SITE_URL || new URL(request.url).origin;
@@ -268,7 +272,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
       if (!validPassword(password) || !/^\d{6}$/.test(code)) {
         return fail('کد ۶ رقمی و رمز حداقل ۱۲ کاراکتری لازم است.', 400);
       }
-      if (action === 'register' && typeof body.confirmPassword === 'string' && body.confirmPassword !== password) {
+      if (typeof body.confirmPassword === 'string' && body.confirmPassword !== password) {
         return fail('رمز عبور و تکرار آن یکسان نیستند.', 400);
       }
       const rawUsername =
@@ -282,6 +286,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
       const hash = await hashPassword(password);
       const consumed = await consumeCode(env, email, action, code);
       let changed = false;
+      let resetUsername = '';
 
       if (consumed) {
         if (action === 'register') {
@@ -294,15 +299,16 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
             changed = Boolean(res.meta?.changes);
           }
         } else {
-          const target = await env.DB.prepare('SELECT id FROM users WHERE email=? AND blocked=0')
+          const target = await env.DB.prepare('SELECT id,username FROM users WHERE email=? AND blocked=0')
             .bind(email)
-            .first<{ id: string }>();
+            .first<{ id: string; username: string }>();
           if (target) {
             const res = await env.DB.prepare('UPDATE users SET password=? WHERE id=?')
               .bind(hash, target.id)
               .run();
             await env.DB.prepare('DELETE FROM sessions WHERE uid=?').bind(target.id).run();
             changed = Boolean(res.meta?.changes);
+            if (target.username) resetUsername = target.username;
           }
         }
       }
@@ -312,7 +318,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
       const noticeSent = await notify(env, email, kind, undefined, {
         language: lang,
         siteUrl,
-        username: rawUsername,
+        username: action === 'reset' ? (resetUsername || rawUsername) : rawUsername,
       });
 
       if (action === 'register') {
@@ -436,7 +442,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
     if (action === 'test-activity-email') {
       if (!(await rate(env, `mail:test:${user.id}`, 3, 900_000))) return limited();
       if (!isSmtpConfigured(env)) {
-        return fail('تنظیمات SMTP (DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD) روی سرور ثبت نشده است.', 503);
+        return fail('ارسال ایمیل پیکربندی نشده است. متغیرهای DARSAI_SMTP_USER و DARSAI_SMTP_APP_PASSWORD (یا RESEND_API_KEY) را روی سرور تنظیم کنید.', 503);
       }
       const details = parseDeviceDetails(request.headers.get('user-agent') ?? '');
       const sent = await notify(env, user.email, 'login', `${details.label} · Test Notification · ${new Date().toISOString()}`, {
@@ -529,6 +535,9 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
       const oldPassword = stringVal(body.currentPassword);
       if (!(await rate(env, `password:${user.id}`, 5, 900_000))) return limited();
       if (!validPassword(password)) return fail('رمز تازه باید دست‌کم ۱۲ کاراکتر باشد.', 400);
+      if (typeof body.confirmPassword === 'string' && body.confirmPassword !== password) {
+        return fail('رمز عبور جدید و تکرار آن یکسان نیستند.', 400);
+      }
       if (!(await matchesPassword(oldPassword, user.password))) {
         return fail('رمز فعلی درست نیست.', 403);
       }
@@ -543,7 +552,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
       ]);
       return jsonResponse({
         ok: true,
-        noticeSent: await notify(env, user.email, 'password', undefined, { language: lang, siteUrl }),
+        noticeSent: await notify(env, user.email, 'password', undefined, { language: lang, username: user.username, siteUrl }),
       });
     }
 

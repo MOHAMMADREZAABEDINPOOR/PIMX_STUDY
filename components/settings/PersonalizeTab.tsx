@@ -48,7 +48,9 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
   const [profile, setProfile] = useState<UserAvatarProfile>(() => loadUserAvatarProfile());
   const [showCurrentPass, setShowCurrentPass] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [activityEmails, setActivityEmails] = useState(true);
   const [activityEmailsLoaded, setActivityEmailsLoaded] = useState(false);
@@ -94,6 +96,7 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
         setNotice({ type: 'success', text: msg });
         onToast(msg, 'success');
         setNewPassword('');
+        setConfirmPassword('');
         return true;
       }
 
@@ -121,12 +124,21 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
     const raw = Object.fromEntries(new FormData(form));
     const cur = typeof raw.currentPassword === 'string' ? raw.currentPassword : '';
     const next = typeof raw.password === 'string' ? raw.password : '';
+    const confirm = typeof raw.confirmPassword === 'string' ? raw.confirmPassword : '';
     if (!cur) {
       setNotice({ type: 'error', text: fa ? 'لطفاً رمز عبور فعلی را وارد کن.' : 'Please enter your current password.' });
       return;
     }
     if (next.length < 12) {
       setNotice({ type: 'error', text: fa ? 'رمز جدید باید دست‌کم ۱۲ کاراکتر باشد.' : 'New password must be at least 12 characters.' });
+      return;
+    }
+    if (!confirm) {
+      setNotice({ type: 'error', text: fa ? 'لطفاً تکرار رمز عبور جدید را وارد کن.' : 'Please confirm your new password.' });
+      return;
+    }
+    if (next !== confirm) {
+      setNotice({ type: 'error', text: fa ? 'رمز عبور جدید و تکرار آن یکسان نیستند.' : 'New passwords do not match.' });
       return;
     }
     void runAccountAction('password', raw).then((ok) => {
@@ -450,6 +462,43 @@ export function PersonalizeTab({ language, onToast }: PersonalizeTabProps) {
                       />
                     ))}
                   </div>
+                )}
+              </label>
+
+              <label className="grid gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                <span>{fa ? 'تکرار رمز عبور جدید' : 'Confirm New Password'}</span>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    dir="ltr"
+                    name="confirmPassword"
+                    type={showConfirmPass ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`h-10 w-full rounded-xl border bg-[var(--bg-surface)] pl-11 pr-11 text-left text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] ${
+                      confirmPassword.length > 0 && confirmPassword !== newPassword
+                        ? 'border-rose-500/60 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25'
+                        : confirmPassword.length > 0 && confirmPassword === newPassword
+                          ? 'border-emerald-500/60 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25'
+                          : 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPass((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    aria-label="Toggle confirm password"
+                  >
+                    {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {confirmPassword.length > 0 && (
+                  <span className={`text-[11px] font-medium ${confirmPassword === newPassword ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {confirmPassword === newPassword
+                      ? fa ? 'رمز عبور جدید و تکرار آن مطابقت دارند.' : 'Passwords match.'
+                      : fa ? 'تکرار رمز عبور با رمز جدید یکسان نیست.' : 'Passwords do not match.'}
+                  </span>
                 )}
               </label>
             </div>
