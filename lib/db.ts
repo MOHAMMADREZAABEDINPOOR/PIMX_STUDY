@@ -115,7 +115,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   sendWithEnter: true,
   reducedMotion: false,
   activeTarget: null,
-  studyMode: 'default',
+  studyMode: 'auto',
   streamingEnabled: true,
   temperature: 0.4,
   maxHistoryMessages: 16,
@@ -128,7 +128,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   customAccent: 'amber',
   showStarterPrompts: true,
   autoScrollStreaming: true,
-  schemaMigrationVersion: 3,
+  schemaMigrationVersion: 4,
 };
 
 function migrateProviderRecord(
@@ -190,6 +190,7 @@ async function loadInitialWorkspace(): Promise<{
   const currentSchemaVersion = savedSettings?.schemaMigrationVersion ?? 1;
   const needsV2Migration = currentSchemaVersion < 2;
   const needsV3Migration = currentSchemaVersion < 3;
+  const needsV4Migration = currentSchemaVersion < 4;
 
   let providers = await db.getAll('providers');
   if (providers.length === 0) {
@@ -263,12 +264,13 @@ async function loadInitialWorkspace(): Promise<{
     ...DEFAULT_SETTINGS,
     ...(savedSettings || {}),
     activeTarget,
+    ...(needsV4Migration ? { studyMode: 'auto', chatReasoningEffort: undefined } : {}),
     ...(storedTheme ? { theme: storedTheme } : {}),
     ...(storedLang ? { language: storedLang } : {}),
-    schemaMigrationVersion: 3,
+    schemaMigrationVersion: 4,
   };
 
-  if (needsV2Migration || needsV3Migration) {
+  if (needsV2Migration || needsV3Migration || needsV4Migration) {
     await db.put('settings', settings, 'app');
   }
 

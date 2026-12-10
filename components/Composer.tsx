@@ -408,7 +408,7 @@ export function Composer({
   const compatibility = checkAttachmentCompatibility(attachments, activeModel);
   const showVisionWarning = compatibility.hasImageWarning && !dismissedVisionWarn;
   const activeModeMeta = MODE_META[studyMode];
-  const isSpecialMode = studyMode !== 'default';
+  const isSpecialMode = studyMode !== 'auto';
 
   const ingestFiles = async (files: FileList | File[]) => {
     const arr = Array.from(files);
@@ -691,7 +691,7 @@ export function Composer({
                       <span>{t.studyModes[studyMode].label}</span>
                       <button
                         type="button"
-                        onClick={() => onChangeStudyMode('default')}
+                        onClick={() => onChangeStudyMode('auto')}
                         aria-label={t.studyModeResetLabel}
                         title={t.studyModeResetLabel}
                         className="flex h-4.5 w-4.5 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10"
@@ -876,7 +876,7 @@ export function Composer({
                     )}
                     <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
                     <span>
-                      {isSpecialMode ? t.studyModes[studyMode].short : t.studyModeButtonLabel}
+                      {isSpecialMode ? t.studyModes[studyMode].short : t.studyModes.auto.short}
                     </span>
                   </motion.button>
 

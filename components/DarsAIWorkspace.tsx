@@ -726,7 +726,8 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     setActiveConversationId(null);
     setReplyTo(null);
     setMessages([]);
-  }, [isStreaming]);
+    updateSettings({ studyMode: 'auto', chatReasoningEffort: undefined });
+  }, [isStreaming, updateSettings]);
 
   const handleChangeAgent = (next: AgentId) => {
     if (locked.current || isStreaming || next === agent) return;
