@@ -260,9 +260,11 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
           try {
             await sendAccountMailCF(env, email, purpose, issued.code, { language: lang, siteUrl });
           } catch (err) {
-            console.error('[PIMXSTUDY mail] send-code failed:', err instanceof Error ? err.message : err);
+            const reason = err instanceof Error ? err.message : String(err);
+            console.error('[PIMXSTUDY mail] send-code failed:', reason);
             await issued.clear();
-            return fail('ارسال ایمیل انجام نشد. بعداً دوباره تلاش کن.', 503);
+            const shortReason = reason.slice(0, 120);
+            return fail(`ارسال ایمیل انجام نشد (${shortReason}).`, 503);
           }
         }
       }
