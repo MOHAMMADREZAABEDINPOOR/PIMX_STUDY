@@ -263,8 +263,7 @@ export const onRequestPost: PagesFunction = async ({ request, env, params }) => 
             const reason = err instanceof Error ? err.message : String(err);
             console.error('[PIMXSTUDY mail] send-code failed:', reason);
             await issued.clear();
-            const shortReason = reason.slice(0, 120);
-            return fail(`ارسال ایمیل انجام نشد (${shortReason}).`, 503);
+            return fail('ارسال ایمیل انجام نشد. بعداً دوباره تلاش کن.', 503);
           }
         }
       }

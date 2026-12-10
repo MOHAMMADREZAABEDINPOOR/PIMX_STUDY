@@ -382,7 +382,7 @@ export function buildAccountMailHtml({
   const align = lang === 'fa' ? 'right' : 'left';
   const fontStack =
     lang === 'fa'
-      ? "'PIMX Vazirmatn', Vazirmatn, Tahoma, 'Segoe UI', Arial, sans-serif"
+      ? "Vazirmatn, 'PIMX Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif"
       : "'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif";
   const safeDetails = details ? escapeHtml(details) : '';
   const summaryMode = kind === 'weekly_digest' || kind === 'milestone';
@@ -433,6 +433,7 @@ export function buildAccountMailHtml({
   <meta name="color-scheme" content="dark light" />
   <meta name="supported-color-schemes" content="dark light" />
   <title>${escapeHtml(copy.subject)}</title>
+  ${lang === 'fa' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" />' : ''}
   <style>
     @keyframes pimxShimmer {
       0% { background-position: 0% 50%; }
@@ -458,7 +459,8 @@ export function buildAccountMailHtml({
       0%, 100% { box-shadow: 0 8px 22px rgba(99,102,241,0.24); }
       50% { box-shadow: 0 10px 34px rgba(139,92,246,0.62); }
     }
-    ${lang === 'fa' ? `@font-face { font-family:'PIMX Vazirmatn'; src:url('${escapeHtml(`${siteUrl.replace(/\/+$/, '')}/fonts/vazirmatn-arabic.woff2`)}') format('woff2'); font-style:normal; font-weight:100 900; font-display:swap; }` : ''}
+    ${lang === 'fa' ? `@font-face { font-family:'PIMX Vazirmatn'; src:url('${escapeHtml(`${siteUrl.replace(/\/+$/, '')}/fonts/vazirmatn-arabic.woff2`)}') format('woff2'); font-style:normal; font-weight:100 900; font-display:swap; }
+    @font-face { font-family:'PIMX Vazirmatn'; src:url('${escapeHtml(`${siteUrl.replace(/\/+$/, '')}/fonts/vazirmatn-latin.woff2`)}') format('woff2'); font-style:normal; font-weight:100 900; font-display:swap; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }` : ''}
     .pimx-shimmer-bar {
       background: linear-gradient(90deg, #6366f1, #8b5cf6, #38bdf8, #6366f1);
       background-size: 300% 100%;
@@ -511,7 +513,7 @@ export function buildAccountMailHtml({
                     <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-size:15px;font-weight:800;letter-spacing:0.12em;color:#fafafa;font-family:'Segoe UI',Arial,sans-serif;">PIMX<span style="color:#818cf8;">STUDY</span></span>
                   </td>
                   <td align="${lang === 'fa' ? 'left' : 'right'}" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:${copy.badgeBg};border:1px solid ${copy.badgeBorder};color:${copy.badgeText};font-size:11px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:${copy.badgeBg};border:1px solid ${copy.badgeBorder};color:${copy.badgeText};font-family:${fontStack};font-size:11px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">
                       <span class="pimx-pulse-dot" style="display:inline-block;width:7px;height:7px;border-radius:999px;background-color:${copy.accentHex};vertical-align:middle;"></span><span style="display:inline-block;width:7px;font-size:1px;line-height:1px;">&nbsp;</span><span style="vertical-align:middle;">${escapeHtml(copy.badge)}</span>
                     </span>
                   </td>
@@ -522,11 +524,11 @@ export function buildAccountMailHtml({
 
           <!-- Main Body -->
           <tr>
-            <td class="pimx-inner" dir="${dir}" align="${align}" style="padding:32px 28px;text-align:${align};">
-              <h1 style="margin:0 0 12px 0;font-size:21px;line-height:1.45;font-weight:800;color:#fafafa;">
+            <td class="pimx-inner" dir="${dir}" align="${align}" style="padding:32px 28px;text-align:${align};font-family:${fontStack};">
+              <h1 style="margin:0 0 12px 0;font-family:${fontStack};font-size:21px;line-height:1.45;font-weight:800;color:#fafafa;">
                 ${escapeHtml(copy.title)}
               </h1>
-              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.9;color:#c8c8d6;">
+              <p style="margin:0 0 24px 0;font-family:${fontStack};font-size:14px;line-height:1.9;color:#c8c8d6;">
                 ${escapeHtml(copy.lead)}
               </p>
 
@@ -539,7 +541,7 @@ export function buildAccountMailHtml({
                   <td class="pimx-otp-box" align="center" style="background-color:#171723;background-image:linear-gradient(180deg,#1c1c2c,#13131d);border:1px solid #35354f;border-radius:18px;padding:22px 16px;">
                     ${
                       copy.detailLabel
-                        ? `<div style="margin:0 0 14px 0;font-size:10px;font-weight:700;letter-spacing:0.14em;color:${copy.badgeText};text-transform:uppercase;">${escapeHtml(copy.detailLabel)}</div>`
+                        ? `<div style="margin:0 0 14px 0;font-family:${fontStack};font-size:10px;font-weight:700;letter-spacing:0.14em;color:${copy.badgeText};text-transform:uppercase;">${escapeHtml(copy.detailLabel)}</div>`
                         : ''
                     }
                     ${
@@ -574,7 +576,7 @@ export function buildAccountMailHtml({
                   ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 24px 0;">
                 <tr>
                   <td align="center">
-                    <a class="pimx-cta" href="${escapeHtml(copy.ctaHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 28px;border-radius:999px;background-color:#6366f1;background-image:linear-gradient(135deg,#6366f1,#8b5cf6);color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(99,102,241,0.35);">
+                    <a class="pimx-cta" href="${escapeHtml(copy.ctaHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 28px;border-radius:999px;background-color:#6366f1;background-image:linear-gradient(135deg,#6366f1,#8b5cf6);color:#ffffff;font-family:${fontStack};font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(99,102,241,0.35);">
                       ${escapeHtml(copy.ctaLabel)}
                     </a>
                   </td>
@@ -585,7 +587,7 @@ export function buildAccountMailHtml({
 
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #22222f;">
                 <tr>
-                  <td style="padding-top:18px;font-size:12px;line-height:1.8;color:#9393a3;">
+                  <td style="padding-top:18px;font-family:${fontStack};font-size:12px;line-height:1.8;color:#9393a3;">
                     ${escapeHtml(copy.footnote)}
                   </td>
                 </tr>
@@ -595,10 +597,10 @@ export function buildAccountMailHtml({
 
           <!-- Footer -->
           <tr>
-            <td dir="${dir}" align="${align}" style="padding:18px 28px;background-color:#0d0d12;border-top:1px solid #1c1c26;text-align:${align};">
+            <td dir="${dir}" align="${align}" style="padding:18px 28px;background-color:#0d0d12;border-top:1px solid #1c1c26;text-align:${align};font-family:${fontStack};">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                 <tr>
-                  <td style="font-size:11px;line-height:1.7;color:#78788a;">
+                  <td style="font-family:${fontStack};font-size:11px;line-height:1.7;color:#78788a;">
                     ${
                       lang === 'fa'
                         ? 'PIMXSTUDY · دستیار هوشمند ریاضی گسسته و فیزیک ۱ دانشگاهی'
