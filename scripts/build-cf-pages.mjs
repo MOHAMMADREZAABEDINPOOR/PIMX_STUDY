@@ -23,7 +23,7 @@ function bundleAgentProfiles() {
   for (const agent of ['discrete', 'physics']) {
     const dir = join(root, 'lib', 'agent-profiles', agent);
     const method = agent === 'discrete' ? 'discrete-math-methods' : 'physics-1-methods';
-    const sessions = agent === 'discrete' ? ['session-01', 'session-02'] : ['session-01'];
+    const sessions = agent === 'discrete' ? ['session-01', 'session-02', 'session-03'] : ['session-01', 'session-02'];
     const names = ['instructions', method, ...shared, ...sessions];
     const parts = names.map((name) => readFileSync(join(dir, `${name}.md`), 'utf8'));
     result[agent] = parts.join('\n\n---\n\n');

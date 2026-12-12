@@ -7,7 +7,7 @@ export const DEFAULT_AGENT: AgentId = 'discrete';
 export const AGENTS = {
   discrete: {
     name: { fa: 'ریاضی گسسته', en: 'Discrete Mathematics' },
-    description: { fa: 'اعداد مختلط، منطق گزاره‌ها، مجموعه‌ها، رابطه، گراف و اثبات؛ هماهنگ با جلسه‌های ۱ و ۲ جزوهٔ استاد.', en: 'Complex numbers, propositional logic, sets, relations, graphs and proofs aligned with Lecture Sessions 1 & 2.' },
+    description: { fa: 'اعداد مختلط، منطق گزاره‌ها، استقرای ریاضی، مجموعهٔ توانی، افراز، رابطه‌ها، هم‌ارزی و گراف؛ هماهنگ با جلسه‌های ۱ تا ۳ جزوهٔ استاد.', en: 'Complex numbers, logic, mathematical induction, power sets, partitions, relations & equivalence classes aligned with Sessions 1–3.' },
     starters: {
       fa: [
         'مثال توان عدد مختلط صفحهٔ ۱۰ جزوه (z = −√3 + i، حاصل z⁶) را با جدول زوایای معروف حل کن.',
@@ -15,7 +15,8 @@ export const AGENTS = {
         'تمرین‌های صفحهٔ ۷ و ۸ جزوه (مثل z = 1 + i یا x³ − 8 = 0) را با روش استاد حل کن.',
         'رابطهٔ اجتماع و اشتراک با مدار کلیدهای سری/موازی و جدول ارزش «د/ن» صفحهٔ ۱۳ جزوه را توضیح بده.',
         'چرا طبق صفحهٔ ۱۴ جزوه و گزارهٔ شرطی p ⇒ q، هم ∅ ⊂ A و هم A ⊆ A درست است؟',
-        'از مباحث جلسه‌های ۱ و ۲ جزوه یک نمونه‌سؤال امتحانی تألیفی با پاسخ‌نامهٔ جدا بساز.',
+        'استقرای ریاضی، ترکیب رابطه‌ها (S ∘ R) و کلاس هم‌ارزی S/R جلسهٔ ۳ جزوه را با مثال توضیح بده.',
+        'از مباحث جلسه‌های ۱ تا ۳ جزوه یک نمونه‌سؤال امتحانی تألیفی با پاسخ‌نامهٔ جدا بساز.',
       ],
       en: [
         'Solve the Page 10 power example (z = -√3 + i, find z⁶) using the class trig table.',
@@ -27,7 +28,7 @@ export const AGENTS = {
   },
   physics: {
     name: { fa: 'فیزیک ۱', en: 'Physics I' },
-    description: { fa: 'حرکت، نیرو و انرژی بر پایهٔ جزوهٔ کلاس.', en: 'Motion, forces and energy based on the class notes.' },
+    description: { fa: 'حرکت در یک بعد، سرعت و شتاب لحظه‌ای، معادلات شتاب ثابت، نیرو و انرژی بر پایهٔ جلسه‌های ۱ و ۲ جزوهٔ کلاس (هالیدی).', en: '1D kinematics, instantaneous velocity/acceleration, constant acceleration, forces & energy based on Sessions 1 & 2.' },
     starters: {
       fa: [
         'مثال اول صفحهٔ ۴ جزوه (سرعت 70 km/h در ۳ ثانیه و برگشت 25 km/h در ۵ ثانیه) را کامل حل کن.',
@@ -35,7 +36,8 @@ export const AGENTS = {
         'مثال صفحهٔ ۲ جزوه دربارهٔ توقف ۴ ثانیه‌ای متحرک در x₁ = −2 تا x₂ = 8 را بررسی کن.',
         'بردار مکان و جابه‌جایی روی محور x (نقاط P و Q در صفحهٔ ۱ جزوه) را با شکل توضیح بده.',
         'مثال دوم صفحهٔ ۴ جزوه (x = 2 m، سرعت 500 km/h و برگشت 60 km/h) را کامل حل کن.',
-        'از مبحث سرعت و تندی متوسط جلسهٔ ۱ یک تمرین امتحانی تألیفی بساز.',
+        'تکلیف ۱ جلسهٔ ۲ (x(t) = −t² + 5t + 6، زمان عبور از مبدأ) و مثال کلاسی تغییر جهت (x₀=−10, v₀=−20, a=6) را کامل حل کن.',
+        'از مباحث جلسه‌های ۱ و ۲ فیزیک ۱ یک تمرین امتحانی تألیفی با پاسخ‌نامهٔ جدا بساز.',
       ],
       en: [
         'Solve Example 1 on Page 4 (70 km/h for 3s, then returning at 25 km/h for 5s).',

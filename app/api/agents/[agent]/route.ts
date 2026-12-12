@@ -20,8 +20,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ agen
       : agent === 'persian' || agent === 'cs1' || agent === 'english'
         ? ['instructions']
         : agent === 'discrete'
-          ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02']
-          : ['instructions', 'physics-1-methods', 'session-01'];
+          ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02', 'session-03']
+          : ['instructions', 'physics-1-methods', 'session-01', 'session-02'];
 
   const includeShared = agent === 'discrete' || agent === 'physics';
   const parts = await Promise.all([
