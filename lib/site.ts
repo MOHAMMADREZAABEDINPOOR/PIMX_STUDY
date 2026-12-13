@@ -5,7 +5,7 @@ export const DEFAULT_SITE_URL = 'https://pimxstudy.pages.dev';
 export const DEFAULT_CONTACT_EMAIL = 'mohammadrezaabedinpoor6@gmail.com';
 
 export const SITE_DESCRIPTION =
-  'PIMXSTUDY؛ دستیار هوش مصنوعی فارسی و تخصصی دانشجویان برای حل تمرین و جزوهٔ شب امتحان ریاضی عمومی ۱ (میزانی)، ریاضی گسسته، فیزیک ۱، فارسی عمومی (شکارستان ادب)، مبانی کامپیوتر و برنامه‌سازی و زبان انگلیسی (Real Reading 1) با خروجی PDF و اتصال چندمدله.';
+  'دستیار هوش مصنوعی فارسی و تخصصی دانشجویان برای حل تمرین با عکس و جزوهٔ شب امتحان ۶ درس دانشگاهی (ریاضی عمومی ۱، ریاضی گسسته، فیزیک ۱، فارسی عمومی، مبانی کامپیوتر و زبان انگلیسی) با خروجی PDF در PIMXSTUDY.';
 
 export const SITE_KEYWORDS = [
   'PIMXSTUDY',
@@ -68,7 +68,7 @@ export function pageMeta(
   index = true
 ): Metadata {
   const name = title.includes('PIMXSTUDY') ? title : `${title} | PIMXSTUDY`;
-  const ogImageUrl = new URL('/share.webp', siteOrigin);
+  const ogImageUrl = new URL('/og-pimxstudy.png', siteOrigin);
   return {
     title: name,
     description,
