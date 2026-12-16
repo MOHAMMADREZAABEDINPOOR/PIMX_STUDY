@@ -180,7 +180,7 @@ export async function exportMessageToPdf(
     .pdf-article [data-pdf-code-header] {
       display: flex;
       align-items: center;
-      padding: 5px 12px;
+      padding: 6px 18px !important;
       background: #131c29 !important;
       border-bottom: 1px solid #1e293b;
       color: #94a3b8 !important;
@@ -190,9 +190,24 @@ export async function exportMessageToPdf(
       text-transform: lowercase;
     }
     .pdf-article [data-pdf-code-body] {
-      padding: 10px 14px;
+      padding: 12px 18px !important;
       background: #0b111a !important;
       overflow: visible !important;
+    }
+    .pdf-article [data-pdf-rtl="true"],
+    .pdf-article [data-pdf-rtl="true"] pre,
+    .pdf-article [data-pdf-rtl="true"] code {
+      direction: rtl !important;
+      text-align: right !important;
+      unicode-bidi: isolate !important;
+      font-family: StudyPrint, Tahoma, Arial, sans-serif !important;
+      font-size: 10pt;
+      line-height: 1.85;
+    }
+    .pdf-article [data-pdf-rtl="true"] pre,
+    .pdf-article [data-pdf-rtl="true"] pre code,
+    .pdf-article [data-pdf-rtl="true"] pre .token.plain {
+      color: #e2e8f0 !important;
     }
     .pdf-article pre, .pdf-article code {
       font-family: "JetBrains Mono", "Consolas", "Courier New", monospace, StudyPrint !important;
@@ -262,7 +277,7 @@ export async function exportMessageToPdf(
       font-size: 0.9em;
     }
     .pdf-article a { color: #1b4053; text-decoration: underline; }
-    .pdf-article .overflow-x-auto {
+    .pdf-article .overflow-x-auto:not([data-pdf-code-body]) {
       overflow: visible !important;
       padding-inline: 1.5px !important;
       border: 0 !important;

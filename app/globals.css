@@ -481,6 +481,13 @@ html[lang="fa"] .darsai-prose {
   direction: ltr;
   unicode-bidi: isolate;
 }
+.darsai-prose [data-rtl-text="true"] pre,
+.darsai-prose [data-rtl-text="true"] code {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+  font-family: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif !important;
+}
 .darsai-prose :not(pre) > code {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);

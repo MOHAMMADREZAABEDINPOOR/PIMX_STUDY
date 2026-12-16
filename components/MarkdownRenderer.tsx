@@ -49,6 +49,9 @@ const CodeBlock = memo(function CodeBlock({
 }) {
   const [copied, setCopied] = useState(false);
   const t = getTranslations(uiLang);
+  const isRtlTextBlock =
+    /^(?:|text|txt|plaintext|md|markdown)$/i.test(languageName || '') &&
+    /[\u0600-\u06FF]/.test(code);
 
   const handleCopy = async () => {
     try {
@@ -92,14 +95,23 @@ const CodeBlock = memo(function CodeBlock({
           )}
         </button>
       </div>
-      <div data-pdf-code-body="" className="darsai-scroll overflow-x-auto p-3.5 text-[13px] leading-relaxed">
+      <div
+        data-pdf-code-body=""
+        data-pdf-rtl={isRtlTextBlock ? 'true' : undefined}
+        data-rtl-text={isRtlTextBlock ? 'true' : undefined}
+        dir={isRtlTextBlock ? 'rtl' : 'ltr'}
+        className={`darsai-scroll overflow-x-auto px-4 py-3.5 text-[13px] leading-relaxed ${isRtlTextBlock ? 'text-right' : 'text-left'}`}
+      >
         <Highlight
           theme={theme === 'dark' ? themes.vsDark : themes.github}
           code={code.replace(/\n$/, '')}
           language={languageName || 'text'}
         >
           {({ tokens, getLineProps, getTokenProps }) => (
-            <pre className="m-0 bg-transparent p-0 font-mono-tabular">
+            <pre
+              dir={isRtlTextBlock ? 'rtl' : 'ltr'}
+              className={`m-0 bg-transparent p-0 ${isRtlTextBlock ? 'font-sans text-right' : 'font-mono-tabular text-left'}`}
+            >
               {tokens.map((line, i) => (
                 <div key={i} {...getLineProps({ line })}>
                   {line.map((token, key) => (
