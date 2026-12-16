@@ -289,7 +289,7 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
           if (matchedConv.studyMode) {
             nextSettings = { ...nextSettings, studyMode: matchedConv.studyMode };
           }
-        } else if (savedAgent && AGENTS.some((item) => item.id === savedAgent)) {
+        } else if (savedAgent && Object.prototype.hasOwnProperty.call(AGENTS, savedAgent)) {
           setAgent(savedAgent as AgentId);
         }
 
