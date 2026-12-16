@@ -117,8 +117,8 @@ export async function exportMessageToPdf(
   <title>${escapeHtml(params.agentName)} - ${SITE_NAME}</title>
   <link rel="stylesheet" href="/fonts/katex-print.css">
   <style>
-    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-arabic.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
+    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
     @page {
       size: A4;
       margin: 15mm 17mm;
@@ -132,7 +132,6 @@ export async function exportMessageToPdf(
       font-family: StudyPrint, Tahoma, Arial, sans-serif !important;
       font-size: 11pt;
       font-weight: 400;
-      font-variation-settings: "wght" 400;
       font-synthesis: none;
       text-rendering: geometricPrecision;
       -webkit-font-smoothing: antialiased;
@@ -155,14 +154,14 @@ export async function exportMessageToPdf(
     }
     .pdf-brand { display: flex; align-items: center; gap: 10px; }
     .pdf-brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-    .pdf-brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: #111827; }
+    .pdf-brand-name { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; color: #111827; }
     .pdf-brand-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
     .pdf-meta { text-align: ${fa ? 'left' : 'right'}; font-size: 11px; color: #4b5563; }
     .pdf-agent { font-size: 13px; font-weight: 700; color: #111827; }
     .pdf-article { color: #111827; font: inherit; line-height: 1.85; overflow-wrap: anywhere; }
     .pdf-article p { margin: 0.45em 0 0.8em; orphans: 2; widows: 2; }
-    .pdf-article :is(h1,h2,h3,h4,h5,h6) { font-weight: 700; font-variation-settings: "wght" 700; color: #1b4053; line-height: 1.55; margin: 1.2em 0 .35em; break-after: avoid; }
-    .pdf-article strong, .pdf-article b { font-weight: 700; font-variation-settings: "wght" 700; }
+    .pdf-article :is(h1,h2,h3,h4,h5,h6) { font-weight: 700; color: #1b4053; line-height: 1.55; margin: 1.2em 0 .35em; break-after: avoid; }
+    .pdf-article strong, .pdf-article b { font-weight: 700; }
     .pdf-article h1 { font-size: 18pt; } .pdf-article h2 { font-size: 15pt; } .pdf-article h3 { font-size: 12pt; }
     .pdf-article :is(ol,ul) { padding-inline-start: 1.6em; margin-block: .6em; }
     .pdf-article ul { list-style: disc; } .pdf-article ol { list-style: decimal; }
@@ -317,7 +316,6 @@ export async function exportMessageToPdf(
       background: #eef3f6;
       color: #1b4053;
       font-weight: 700;
-      font-variation-settings: "wght" 700;
     }
     .pdf-article tbody tr:nth-child(even) td {
       background: #f8fafc;
@@ -362,7 +360,10 @@ export async function exportMessageToPdf(
   const frame = iframe.contentWindow;
   if (!loaded || !doc || !frame || !doc.querySelector('.pdf-article')) { iframe.remove(); return false; }
   try {
-    await doc.fonts.load('11pt StudyPrint', fa ? 'نمونهٔ فارسی PIMXSTUDY' : 'PIMXSTUDY').catch(() => []);
+    await Promise.all([
+      doc.fonts.load('400 11pt StudyPrint', fa ? 'نمونهٔ فارسی PIMXSTUDY' : 'PIMXSTUDY').catch(() => []),
+      doc.fonts.load('700 11pt StudyPrint', fa ? 'نمونهٔ فارسی PIMXSTUDY' : 'PIMXSTUDY').catch(() => []),
+    ]);
     await doc.fonts.ready;
     doc.querySelectorAll<HTMLElement>('.katex-display > .katex').forEach((formula) => {
       const math = formula.querySelector<HTMLElement>('.katex-html');
