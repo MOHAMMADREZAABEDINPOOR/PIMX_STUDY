@@ -81,6 +81,12 @@ function prepareArticle(elementId: string, options: PdfExportOptions): string {
 
   holder.querySelectorAll('.darsai-prose').forEach((node) => node.removeAttribute('class'));
 
+  holder.querySelectorAll<HTMLElement>('table').forEach((table) => {
+    if (table.querySelectorAll('tr').length <= 8) {
+      table.style.breakInside = 'avoid';
+    }
+  });
+
   return holder.outerHTML;
 }
 
@@ -161,6 +167,33 @@ export async function exportMessageToPdf(
     .pdf-article :is(ol,ul) { padding-inline-start: 1.6em; margin-block: .6em; }
     .pdf-article ul { list-style: disc; } .pdf-article ol { list-style: decimal; }
     .pdf-article blockquote { margin: .9em 0; padding-inline: .9em; border-inline-start: 2px solid #94a8b4; }
+    .pdf-article [data-pdf-code-card] {
+      direction: ltr !important;
+      text-align: left !important;
+      margin: 0.7em 0;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b111a !important;
+      break-inside: avoid;
+    }
+    .pdf-article [data-pdf-code-header] {
+      display: flex;
+      align-items: center;
+      padding: 5px 12px;
+      background: #131c29 !important;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8 !important;
+      font-family: "JetBrains Mono", "Consolas", "Courier New", monospace !important;
+      font-size: 8.5pt;
+      font-weight: 600;
+      text-transform: lowercase;
+    }
+    .pdf-article [data-pdf-code-body] {
+      padding: 10px 14px;
+      background: #0b111a !important;
+      overflow: visible !important;
+    }
     .pdf-article pre, .pdf-article code {
       font-family: "JetBrains Mono", "Consolas", "Courier New", monospace, StudyPrint !important;
       direction: ltr !important;
@@ -171,8 +204,8 @@ export async function exportMessageToPdf(
     .pdf-article pre {
       padding: 10px 13px;
       margin: 0.6em 0;
-      background: #0d1117 !important;
-      color: #d4d4d4 !important;
+      background: #0b111a !important;
+      color: #9cdcfe !important;
       border: 1px solid #1e293b;
       border-radius: 8px;
       text-align: left !important;
@@ -180,12 +213,22 @@ export async function exportMessageToPdf(
       line-height: 1.6;
       break-inside: avoid;
     }
-    .pdf-article pre code {
+    .pdf-article [data-pdf-code-card] pre {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
       background: transparent !important;
-      color: #d4d4d4 !important;
+    }
+    .pdf-article pre code,
+    .pdf-article pre .token-line {
+      background: transparent !important;
       border: 0 !important;
       padding: 0 !important;
     }
+    .pdf-article pre,
+    .pdf-article pre code,
+    .pdf-article pre .token.plain { color: #9cdcfe !important; }
     .pdf-article pre .token.comment,
     .pdf-article pre .token.prolog,
     .pdf-article pre .token.doctype,
@@ -195,7 +238,8 @@ export async function exportMessageToPdf(
     .pdf-article pre .token.keyword,
     .pdf-article pre .token.boolean,
     .pdf-article pre .token.constant,
-    .pdf-article pre .token.important { color: #569cd6 !important; }
+    .pdf-article pre .token.important,
+    .pdf-article pre .token.builtin { color: #569cd6 !important; }
     .pdf-article pre .token.string,
     .pdf-article pre .token.char,
     .pdf-article pre .token.attr-value,
@@ -203,7 +247,6 @@ export async function exportMessageToPdf(
     .pdf-article pre .token.number { color: #b5cea8 !important; }
     .pdf-article pre .token.function,
     .pdf-article pre .token.function-name { color: #dcdcaa !important; }
-    .pdf-article pre .token.builtin,
     .pdf-article pre .token.class-name,
     .pdf-article pre .token.tag { color: #4ec9b0 !important; }
     .pdf-article pre .token.variable,
@@ -219,12 +262,20 @@ export async function exportMessageToPdf(
       font-size: 0.9em;
     }
     .pdf-article a { color: #1b4053; text-decoration: underline; }
-    .pdf-article .overflow-x-auto { overflow: visible !important; }
+    .pdf-article .overflow-x-auto {
+      overflow: visible !important;
+      padding-inline: 1.5px !important;
+      border: 0 !important;
+      background: transparent !important;
+    }
     .pdf-article table {
       border-collapse: separate;
       border-spacing: 0;
-      width: 100%;
-      margin-block: 3mm;
+      width: calc(100% - 2px);
+      margin-inline: auto;
+      margin-block: 4mm;
+      font-size: 9.5pt;
+      line-height: 1.7;
     }
     .pdf-article thead { display: table-header-group; }
     .pdf-article tr { break-inside: avoid; }
@@ -232,7 +283,8 @@ export async function exportMessageToPdf(
       border-inline-end: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
       border-top: 0;
-      padding: 5px 8px;
+      border-inline-start: 0;
+      padding: 6px 10px;
       text-align: start;
       vertical-align: top;
     }
@@ -241,12 +293,20 @@ export async function exportMessageToPdf(
       border-inline-start: 1px solid #cbd5e1;
     }
     .pdf-article thead tr:first-child th,
-    .pdf-article table > tbody:first-child tr:first-child td,
-    .pdf-article table > tr:first-child th,
-    .pdf-article table > tr:first-child td {
+    .pdf-article table > tbody:first-child > tr:first-child > td,
+    .pdf-article table > tr:first-child > th,
+    .pdf-article table > tr:first-child > td {
       border-top: 1px solid #cbd5e1;
     }
-    .pdf-article th { background: #eef3f6; font-weight: 700; font-variation-settings: "wght" 700; }
+    .pdf-article th {
+      background: #eef3f6;
+      color: #1b4053;
+      font-weight: 700;
+      font-variation-settings: "wght" 700;
+    }
+    .pdf-article tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
     .pdf-article .katex:is(span) { color: #111827 !important; font-size: 1.07em; direction: ltr; unicode-bidi: isolate; }
     .pdf-article .katex-display { direction: ltr; unicode-bidi: isolate; overflow: visible !important; margin: .7em 0; break-inside: avoid; }
   </style>

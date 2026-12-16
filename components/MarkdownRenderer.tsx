@@ -63,9 +63,13 @@ const CodeBlock = memo(function CodeBlock({
   return (
     <div
       dir="ltr"
+      data-pdf-code-card=""
       className="my-3.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-left"
     >
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+      <div
+        data-pdf-code-header=""
+        className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs text-[var(--text-secondary)]"
+      >
         <span className="font-mono-tabular font-medium lowercase">
           {languageName || 'code'}
         </span>
@@ -88,7 +92,7 @@ const CodeBlock = memo(function CodeBlock({
           )}
         </button>
       </div>
-      <div className="darsai-scroll overflow-x-auto p-3.5 text-[13px] leading-relaxed">
+      <div data-pdf-code-body="" className="darsai-scroll overflow-x-auto p-3.5 text-[13px] leading-relaxed">
         <Highlight
           theme={theme === 'dark' ? themes.vsDark : themes.github}
           code={code.replace(/\n$/, '')}
@@ -302,6 +306,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
           </a>
         );
       },
+      pre: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
       code: ({ className, children }: { className?: string; children?: React.ReactNode }) => {
         const match = /language-([\w-]+)/.exec(className || '');
         const text = String(children ?? '');

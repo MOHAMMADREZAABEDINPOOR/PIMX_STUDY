@@ -1,5 +1,5 @@
-const CACHE = 'darsai-shell-v9';
-const STATIC = 'darsai-runtime-v9';
+const CACHE = 'darsai-shell-v10';
+const STATIC = 'darsai-runtime-v10';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {
