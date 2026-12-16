@@ -103,9 +103,6 @@ export async function exportMessageToPdf(
 
   const options = { ...DEFAULT_PDF_OPTIONS, ...(params.options ?? {}) };
   const fa = params.language === 'fa';
-  const dateStr = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-US', {
-    dateStyle: 'medium',
-  }).format(params.createdAt);
   const origin = window.location.origin;
   const article = prepareArticle(params.elementId, options);
 
@@ -119,6 +116,8 @@ export async function exportMessageToPdf(
   <style>
     @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
     @font-face { font-family: StudyPrint; src: url('/fonts/vazirmatn-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: StudyPrint; src: url('/fonts/noto-arabic-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
+    @font-face { font-family: StudyPrint; src: url('/fonts/noto-arabic-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
     @page {
       size: A4;
       margin: 15mm 17mm;
@@ -336,7 +335,6 @@ export async function exportMessageToPdf(
       </div>
       <div class="pdf-meta">
         <div class="pdf-agent">${escapeHtml(params.agentName)}</div>
-        <div>${dateStr}</div>
       </div>
     </header>
     ${article || '<p></p>'}
