@@ -258,17 +258,45 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
   useEffect(() => {
     let active = true;
     loadInitialWorkspace()
-      .then((data) => {
+      .then(async (data) => {
         if (!active) return;
         setProviders(data.providers);
         setCombos(data.combos);
         setConversations(data.conversations);
         setMemories(data.memories);
         setMemoryReviews(data.memoryReviews);
-        settingsRef.current = data.settings;
-        setSettings(data.settings);
-        if (data.settings.customAccent) applyCustomAccent(data.settings.customAccent);
-        if (data.settings.agentCustomization) saveAvatarStyleMap(data.settings.agentCustomization);
+        let nextSettings = data.settings;
+
+        let targetChatId: string | null = null;
+        let savedAgent: string | null = null;
+        if (typeof window !== 'undefined') {
+          const urlChat = new URLSearchParams(window.location.search).get('chat');
+          try {
+            targetChatId = urlChat || window.localStorage.getItem(`pimx-active-chat:${effectiveAccountId}`);
+            savedAgent = window.localStorage.getItem(`pimx-active-agent:${effectiveAccountId}`);
+          } catch {
+            targetChatId = urlChat;
+          }
+        }
+
+        const matchedConv = targetChatId ? data.conversations.find((c) => c.id === targetChatId) : undefined;
+        if (matchedConv) {
+          const loadedMsgs = await loadMessagesForConversation(matchedConv.id).catch(() => []);
+          if (!active) return;
+          setActiveConversationId(matchedConv.id);
+          setMessages(loadedMsgs);
+          setAgent(matchedConv.agentId ?? DEFAULT_AGENT);
+          if (matchedConv.studyMode) {
+            nextSettings = { ...nextSettings, studyMode: matchedConv.studyMode };
+          }
+        } else if (savedAgent && AGENTS.some((item) => item.id === savedAgent)) {
+          setAgent(savedAgent as AgentId);
+        }
+
+        settingsRef.current = nextSettings;
+        setSettings(nextSettings);
+        if (nextSettings.customAccent) applyCustomAccent(nextSettings.customAccent);
+        if (nextSettings.agentCustomization) saveAvatarStyleMap(nextSettings.agentCustomization);
         setHydrated(true);
       })
       .catch(() => {
@@ -293,7 +321,35 @@ export function DarsAIWorkspace({ accountId }: { accountId?: string }) {
     return () => {
       active = false;
     };
-  }, [loadInitialWorkspace, loadUsageRecords, pushToast]);
+  }, [effectiveAccountId, loadInitialWorkspace, loadMessagesForConversation, loadUsageRecords, pushToast]);
+
+  // Persist current chat & agent across page reloads
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    const chatKey = `pimx-active-chat:${effectiveAccountId}`;
+    const agentKey = `pimx-active-agent:${effectiveAccountId}`;
+    try {
+      if (activeConversationId) {
+        window.localStorage.setItem(chatKey, activeConversationId);
+      } else {
+        window.localStorage.removeItem(chatKey);
+      }
+      window.localStorage.setItem(agentKey, agent);
+    } catch {
+      /* storage blocked */
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const curUrlChat = params.get('chat');
+    if (activeConversationId && curUrlChat !== activeConversationId) {
+      params.set('chat', activeConversationId);
+      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    } else if (!activeConversationId && curUrlChat) {
+      params.delete('chat');
+      const qs = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+    }
+  }, [hydrated, activeConversationId, agent, effectiveAccountId]);
 
   // Apply admin-published agent looks once per publish, for every account.
   useEffect(() => {
