@@ -154,6 +154,22 @@ function normalizeLatexDelimiters(raw: string): string {
         (_, inner: string) => `$${inner.trim()}$`,
       )).join('');
 
+      // Preserve spaces in Persian/Arabic phrases inside KaTeX math blocks by wrapping bare runs in \text{...}.
+      out = out.split(/(\$\$[\s\S]*?\$\$|\$[^\n$]+\$)/g).map((part, idx) => {
+        if (idx % 2 === 0 || !/[\u0600-\u06FF]/.test(part)) return part;
+        const isDisplay = part.startsWith('$$');
+        const inner = isDisplay ? part.slice(2, -2) : part.slice(1, -1);
+        const fixedInner = inner
+          .split(/(\\(?:text|textrm|textbf|textit|mathrm|mathbf|operatorname)\{[^{}]*\})/g)
+          .map((sub, subIdx) =>
+            subIdx % 2 === 1
+              ? sub
+              : sub.replace(/[\u0600-\u06FF\u200C]+(?:\s+[\u0600-\u06FF\u200C]+)*/g, (phrase) => `\\text{${phrase}}`),
+          )
+          .join('');
+        return isDisplay ? `$$${fixedInner}$$` : `$${fixedInner}$`;
+      }).join('');
+
       return out;
     })
     .join('');

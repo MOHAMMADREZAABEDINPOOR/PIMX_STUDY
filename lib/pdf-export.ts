@@ -124,6 +124,11 @@ export async function exportMessageToPdf(
       color: #111827 !important;
       font-family: StudyPrint, Tahoma, Arial, sans-serif !important;
       font-size: 11pt;
+      font-weight: 400;
+      font-variation-settings: "wght" 400;
+      font-synthesis: none;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
       padding: 0;
       margin: 0;
       -webkit-print-color-adjust: exact;
@@ -149,19 +154,62 @@ export async function exportMessageToPdf(
     .pdf-agent { font-size: 13px; font-weight: 700; color: #111827; }
     .pdf-article { color: #111827; font: inherit; line-height: 1.85; overflow-wrap: anywhere; }
     .pdf-article p { margin: 0.45em 0 0.8em; orphans: 2; widows: 2; }
-    .pdf-article :is(h1,h2,h3,h4,h5,h6) { font-weight: 750; color: #1b4053; line-height: 1.55; margin: 1.2em 0 .35em; break-after: avoid; }
+    .pdf-article :is(h1,h2,h3,h4,h5,h6) { font-weight: 700; font-variation-settings: "wght" 700; color: #1b4053; line-height: 1.55; margin: 1.2em 0 .35em; break-after: avoid; }
+    .pdf-article strong, .pdf-article b { font-weight: 700; font-variation-settings: "wght" 700; }
     .pdf-article h1 { font-size: 18pt; } .pdf-article h2 { font-size: 15pt; } .pdf-article h3 { font-size: 12pt; }
     .pdf-article :is(ol,ul) { padding-inline-start: 1.6em; margin-block: .6em; }
     .pdf-article ul { list-style: disc; } .pdf-article ol { list-style: decimal; }
     .pdf-article blockquote { margin: .9em 0; padding-inline: .9em; border-inline-start: 2px solid #94a8b4; }
-    .pdf-article pre, .pdf-article code { color: #111827 !important; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .pdf-article pre { padding: .65em; background: #f3f4f6 !important; }
+    .pdf-article pre, .pdf-article code {
+      color: #111827 !important;
+      font-family: "JetBrains Mono", "Consolas", "Courier New", monospace, StudyPrint !important;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .pdf-article pre {
+      padding: 8px 11px;
+      margin: 0;
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      text-align: left !important;
+      font-size: 9.5pt;
+      line-height: 1.55;
+      break-inside: avoid;
+    }
+    .pdf-article pre *, .pdf-article code * {
+      color: #111827 !important;
+      background: transparent !important;
+    }
+    .pdf-article :not(pre) > code {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 0.9em;
+    }
     .pdf-article a { color: #1b4053; text-decoration: underline; }
     .pdf-article .overflow-x-auto { overflow: visible !important; }
-    .pdf-article table { border-collapse: collapse; width: 100%; margin-block: 3mm; }
+    .pdf-article table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      margin-block: 3mm;
+      border-top: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+    }
     .pdf-article tr { break-inside: avoid; }
-    .pdf-article th, .pdf-article td { border: 1px solid #cbd5e1; padding: 5px 8px; }
-    .pdf-article th { background: #eef3f6; font-weight: 700; }
+    .pdf-article th, .pdf-article td {
+      border-left: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      border-top: 0;
+      border-right: 0;
+      padding: 5px 8px;
+      text-align: start;
+    }
+    .pdf-article th { background: #eef3f6; font-weight: 700; font-variation-settings: "wght" 700; }
     .pdf-article .katex:is(span) { color: #111827 !important; font-size: 1.07em; direction: ltr; unicode-bidi: isolate; }
     .pdf-article .katex-display { direction: ltr; unicode-bidi: isolate; overflow: visible !important; margin: .7em 0; break-inside: avoid; }
   </style>
