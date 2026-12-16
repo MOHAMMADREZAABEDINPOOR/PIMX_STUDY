@@ -119,6 +119,7 @@ export async function exportMessageToPdf(
       @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
       @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
     }
+    * { box-sizing: border-box; }
     html, body {
       background: #ffffff !important;
       color: #111827 !important;
@@ -161,7 +162,6 @@ export async function exportMessageToPdf(
     .pdf-article ul { list-style: disc; } .pdf-article ol { list-style: decimal; }
     .pdf-article blockquote { margin: .9em 0; padding-inline: .9em; border-inline-start: 2px solid #94a8b4; }
     .pdf-article pre, .pdf-article code {
-      color: #111827 !important;
       font-family: "JetBrains Mono", "Consolas", "Courier New", monospace, StudyPrint !important;
       direction: ltr !important;
       unicode-bidi: isolate;
@@ -169,22 +169,50 @@ export async function exportMessageToPdf(
       overflow-wrap: anywhere;
     }
     .pdf-article pre {
-      padding: 8px 11px;
-      margin: 0;
-      background: #f8fafc !important;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      padding: 10px 13px;
+      margin: 0.6em 0;
+      background: #0d1117 !important;
+      color: #d4d4d4 !important;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
       text-align: left !important;
       font-size: 9.5pt;
-      line-height: 1.55;
+      line-height: 1.6;
       break-inside: avoid;
     }
-    .pdf-article pre *, .pdf-article code * {
-      color: #111827 !important;
+    .pdf-article pre code {
       background: transparent !important;
+      color: #d4d4d4 !important;
+      border: 0 !important;
+      padding: 0 !important;
     }
+    .pdf-article pre .token.comment,
+    .pdf-article pre .token.prolog,
+    .pdf-article pre .token.doctype,
+    .pdf-article pre .token.cdata { color: #6a9955 !important; }
+    .pdf-article pre .token.punctuation,
+    .pdf-article pre .token.operator { color: #d4d4d4 !important; }
+    .pdf-article pre .token.keyword,
+    .pdf-article pre .token.boolean,
+    .pdf-article pre .token.constant,
+    .pdf-article pre .token.important { color: #569cd6 !important; }
+    .pdf-article pre .token.string,
+    .pdf-article pre .token.char,
+    .pdf-article pre .token.attr-value,
+    .pdf-article pre .token.regex { color: #ce9178 !important; }
+    .pdf-article pre .token.number { color: #b5cea8 !important; }
+    .pdf-article pre .token.function,
+    .pdf-article pre .token.function-name { color: #dcdcaa !important; }
+    .pdf-article pre .token.builtin,
+    .pdf-article pre .token.class-name,
+    .pdf-article pre .token.tag { color: #4ec9b0 !important; }
+    .pdf-article pre .token.variable,
+    .pdf-article pre .token.parameter,
+    .pdf-article pre .token.property,
+    .pdf-article pre .token.attr-name { color: #9cdcfe !important; }
     .pdf-article :not(pre) > code {
       background: #f1f5f9 !important;
+      color: #0f172a !important;
       border: 1px solid #e2e8f0;
       border-radius: 4px;
       padding: 1px 4px;
@@ -197,17 +225,26 @@ export async function exportMessageToPdf(
       border-spacing: 0;
       width: 100%;
       margin-block: 3mm;
-      border-top: 1px solid #cbd5e1;
-      border-right: 1px solid #cbd5e1;
     }
+    .pdf-article thead { display: table-header-group; }
     .pdf-article tr { break-inside: avoid; }
     .pdf-article th, .pdf-article td {
-      border-left: 1px solid #cbd5e1;
+      border-inline-end: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
       border-top: 0;
-      border-right: 0;
       padding: 5px 8px;
       text-align: start;
+      vertical-align: top;
+    }
+    .pdf-article th:first-child,
+    .pdf-article td:first-child {
+      border-inline-start: 1px solid #cbd5e1;
+    }
+    .pdf-article thead tr:first-child th,
+    .pdf-article table > tbody:first-child tr:first-child td,
+    .pdf-article table > tr:first-child th,
+    .pdf-article table > tr:first-child td {
+      border-top: 1px solid #cbd5e1;
     }
     .pdf-article th { background: #eef3f6; font-weight: 700; font-variation-settings: "wght" 700; }
     .pdf-article .katex:is(span) { color: #111827 !important; font-size: 1.07em; direction: ltr; unicode-bidi: isolate; }
