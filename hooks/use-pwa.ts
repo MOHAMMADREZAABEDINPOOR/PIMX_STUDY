@@ -145,7 +145,6 @@ export function useServiceWorker() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !window.isSecureContext) return;
-    if (process.env.NODE_ENV !== 'production') return;
 
     let mounted = true;
     let regRef: ServiceWorkerRegistration | undefined;

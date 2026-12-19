@@ -8,6 +8,7 @@ import { AccountProvider } from '@/components/site/AccountContext';
 import { AnimateUIProvider } from '@animate-ui/react/provider';
 import { Toaster } from '@/components/ui/animate-primitives';
 import { ChunkReloadGuard } from '@/components/system/ChunkReloadGuard';
+import { PwaInstallBanner } from '@/components/site/PwaInstallBanner';
 
 const vazirmatn = Vazirmatn({
   subsets: ['arabic', 'latin'],
@@ -75,11 +76,6 @@ const PRE_HYDRATION_SCRIPT = `(function(){try{
   if(isLight){el.classList.remove('dark');}else{el.classList.add('dark');}
   el.lang=l==='en'?'en':'fa';
   el.dir=l==='en'?'ltr':'rtl';
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pimxInstallPrompt=e;});
-  window.addEventListener('appinstalled',function(){window.__pimxAppInstalled=true;window.__pimxInstallPrompt=null;});
-  if('serviceWorker' in navigator&&window.isSecureContext&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
-    navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(function(){});
-  }
 }catch(e){}})();`;
 
 const JSON_LD = JSON.stringify({
@@ -211,6 +207,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster progressBar>
             <SitePrefsProvider>
               <ChunkReloadGuard />
+              <PwaInstallBanner />
               <AccountProvider>{children}</AccountProvider>
             </SitePrefsProvider>
           </Toaster>
