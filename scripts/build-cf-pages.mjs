@@ -125,6 +125,10 @@ function writeHeadersFile() {
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
 `;
 
   writeFileSync(resolve(root, 'out', '_headers'), headers, 'utf8');

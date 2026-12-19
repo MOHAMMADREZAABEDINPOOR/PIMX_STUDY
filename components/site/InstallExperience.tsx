@@ -52,14 +52,14 @@ const PLATFORMS: Record<
     en: 'Android',
     browser: 'Chrome / Edge',
     stepsFa: [
-      'سایت را مستقیم در Chrome باز کن (نه داخل تلگرام یا اینستاگرام).',
-      'روی سه‌نقطهٔ بالا بزن و گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را بزن.',
-      'تأیید را بزن تا آیکون لوگوی PIMXSTUDY روی صفحهٔ اصلی ثبت شود.',
+      'سایت را مستقیم در Google Chrome باز کن (نه داخل مرورگر تلگرام یا اینستاگرام). اگر قبلاً میانبر با لوگوی کوچک کروم ساختی، اول آن را حذف کن.',
+      'دکمهٔ «نصب وب‌اپ با لوگوی اصلی» را بزن، یا از سه‌نقطهٔ Chrome گزینهٔ «نصب برنامه / Install app» را انتخاب کن (اگر «افزودن به صفحهٔ اصلی» را زدی حتماً «نصب / Install» را بزن، نه «ایجاد میانبر»).',
+      'چند ثانیه صبر کن تا اندروید بستهٔ واقعی وب‌اپ (WebAPK) را بدون لوگوی کروم در لیست برنامه‌های گوشی (App Drawer) نصب کند.',
     ],
     stepsEn: [
-      'Open directly in Chrome (not inside Telegram/Instagram webview).',
-      'Tap the 3-dot menu and choose "Install app" or "Add to Home screen".',
-      'Confirm to place the PIMXSTUDY brand logo icon on your home screen.',
+      'Open directly in Google Chrome (not inside Telegram/Instagram). If you previously created a Chrome-badged shortcut, remove it first.',
+      'Tap "Install Web App" above, or open Chrome 3-dot menu → "Install app" (if using "Add to Home screen", pick "Install", NOT "Create shortcut").',
+      'Wait a few seconds while Android installs the native WebAPK into your App Drawer with the clean PIMXSTUDY icon and no Chrome badge.',
     ],
   },
   ios: {

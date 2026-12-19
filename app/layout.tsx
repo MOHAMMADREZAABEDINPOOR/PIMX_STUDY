@@ -75,6 +75,11 @@ const PRE_HYDRATION_SCRIPT = `(function(){try{
   if(isLight){el.classList.remove('dark');}else{el.classList.add('dark');}
   el.lang=l==='en'?'en':'fa';
   el.dir=l==='en'?'ltr':'rtl';
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pimxInstallPrompt=e;});
+  window.addEventListener('appinstalled',function(){window.__pimxAppInstalled=true;window.__pimxInstallPrompt=null;});
+  if('serviceWorker' in navigator&&window.isSecureContext&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+    navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(function(){});
+  }
 }catch(e){}})();`;
 
 const JSON_LD = JSON.stringify({

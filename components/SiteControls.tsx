@@ -165,7 +165,7 @@ export function MobileNavDrawer({
 }
 
 export function InstallControl({ detailed = false }: { detailed?: boolean }) {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isInAppBrowser, install } = usePWAInstall();
   const { fa } = useSitePrefs();
   const [open, setOpen] = useState(detailed);
   const [busy, setBusy] = useState(false);
@@ -272,8 +272,12 @@ export function InstallControl({ detailed = false }: { detailed?: boolean }) {
               <li>
                 <strong className="text-[var(--text-primary)]">{fa ? 'اندروید:' : 'Android:'}</strong>{' '}
                 {fa
-                  ? 'در منوی Chrome گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را بزن.'
-                  : 'Open Chrome menu and tap Install App or Add to Home Screen.'}
+                  ? isInAppBrowser
+                    ? 'ابتدا صفحه را از منوی بالا در مرورگر Google Chrome باز کن، سپس روی «نصب برنامه» بزن (نه «ایجاد میانبر») تا بدون لوگوی کروم در لیست برنامه‌های گوشی نصب شود.'
+                    : 'در Chrome روی دکمهٔ «نصب وب‌اپ» یا از منوی سه‌نقطه گزینهٔ «نصب برنامه / Install app» را بزن (اگر «افزودن به صفحهٔ اصلی» را زدی حتماً «نصب / Install» را انتخاب کن، نه «ایجاد میانبر / Create shortcut») تا بدون لوگوی کروم در لیست برنامه‌های گوشی نصب شود.'
+                  : isInAppBrowser
+                    ? 'Open this page in Google Chrome first, then tap Install app (not Create shortcut) so Android installs it cleanly in your App Drawer without a Chrome badge.'
+                    : 'Tap Install Web App or choose "Install app" in Chrome menu (if using Add to Home screen, pick "Install", not "Create shortcut") so Android installs PIMXSTUDY into your App Drawer with no Chrome badge.'}
               </li>
               <li>
                 <strong className="text-[var(--text-primary)]">{fa ? 'رایانه:' : 'Desktop:'}</strong>{' '}
