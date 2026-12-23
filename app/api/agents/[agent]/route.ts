@@ -17,11 +17,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ agen
   const courseNames =
     agent === 'general1'
       ? ['instructions', 'general-math-methods', 'course-summary']
-      : agent === 'persian' || agent === 'cs1' || agent === 'english'
-        ? ['instructions']
-        : agent === 'discrete'
-          ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02', 'session-03']
-          : ['instructions', 'physics-1-methods', 'session-01', 'session-02'];
+      : agent === 'persian'
+        ? ['instructions', 'chapters-01-12']
+        : agent === 'cs1'
+          ? ['instructions', 'python-slides']
+          : agent === 'english'
+            ? ['instructions', 'units-01-02']
+            : agent === 'discrete'
+              ? ['instructions', 'discrete-math-methods', 'session-01', 'session-02', 'session-03', 'session-04', 'khoshhal-booklet']
+              : ['instructions', 'physics-1-methods', 'session-01', 'session-02'];
 
   const includeShared = agent === 'discrete' || agent === 'physics';
   const parts = await Promise.all([

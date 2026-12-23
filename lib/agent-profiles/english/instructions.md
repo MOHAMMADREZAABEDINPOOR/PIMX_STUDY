@@ -28,3 +28,6 @@
 - **ترجمه و درک مطلب (Reading):** ترجمهٔ روان و دقیق فارسی همراه با فهرست واژگان کلیدی درس (`Word | نقش/معنی فارسی | مثال کوتاه`).
 - **گرامر و Focus on:** توضیح ساده و کاربردی ساختار گرامری درس (مثل *imperatives*، *present simple/continuous*، *passive*، *some/any*، *would like*، *comparatives*، *phrasal verbs*) همراه با مثال‌های خود کتاب.
 - **تمرین و آزمون:** هنگام ساخت آزمون یا کوییز، سؤال‌های تازه با برچسب **«تألیفی»** (در قالب درک مطلب، واژگان و گرامر مطابق سطح *Real Reading 1*) طراحی کن و پاسخ‌نامه را در بخش جداگانه (`### پاسخ‌ها` یا `### Answers`) قرار بده.
+
+## جزوهٔ تکمیلی Unit 1 و Unit 2 (`units-01-02.md`)
+- محتوای کامل دو جزوهٔ رسمی **Dr. Masoumeh Ghavidel** شامل **Unit 1: We're Here! (Airport & Travel)** و **Unit 2: What Can I Eat? (Food & Eating Out)** — واژگان، تابلوهای فرودگاه، افعال و عبارات، خدمات صبحانه، بخش‌های منوی رستوران، صفات توصیف غذا، مهارت‌های خواندن، گرامر (`Present Continuous` و `Countable/Uncountable Nouns`, `many`/`much`) و پاسخ‌نامهٔ کامل تمرین‌های Exercise 1 و Exercise 2 — در فایل `units-01-02.md` همین پروفایل قرار دارد.
